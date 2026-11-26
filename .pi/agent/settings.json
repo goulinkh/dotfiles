@@ -3,7 +3,7 @@
   "defaultModel": "claude-opus-5-5",
   "enabledModels": [
     "anthropic/claude-opus-5-5",
-    "openai-codex/gpt-6.1-sol",
+    "openai-codex/gpt-6.2-sol",
     "anthropic/claude-fable-5-2",
     "openai-codex/gpt-6-astra"
   ],
@@ -34,7 +34,7 @@
     "git:github.com/earendil-works/pi-review@f1de050504936046c0f85b21fec0e0a93ef394eb",
     "git:github.com/goulinkh/pi-jev-router@a6d9e994c9f5f2374d51ed04fc2eb6ceb3f67a97"
   ],
-  "lastChangelogVersion": "1.5.0",
+  "lastChangelogVersion": "1.5.2",
   "pi-usage": {
     "usageMode": "used",
     "usagePlacement": "inlineFooter",

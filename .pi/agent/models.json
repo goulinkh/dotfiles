@@ -105,10 +105,10 @@
         "gpt-6-sol": {
           "contextWindow": 256000
         },
-        "gpt-6.1-sol": {
+        "gpt-6.2-sol": {
           "contextWindow": 256000
         },
-        "gpt-6.1-terra": {
+        "gpt-6.2-terra": {
           "contextWindow": 256000
         },
         "grok-4.6": {
@@ -142,10 +142,10 @@
         "gpt-6-sol": {
           "contextWindow": 256000
         },
-        "gpt-6.1-sol": {
+        "gpt-6.2-sol": {
           "contextWindow": 256000
         },
-        "gpt-6.1-terra": {
+        "gpt-6.2-terra": {
           "contextWindow": 256000
         }
       }
@@ -446,16 +446,16 @@
         "openai/gpt-6-sol-pro": {
           "contextWindow": 256000
         },
-        "openai/gpt-6.1-sol": {
+        "openai/gpt-6.2-sol": {
           "contextWindow": 256000
         },
-        "openai/gpt-6.1-sol-pro": {
+        "openai/gpt-6.2-sol-pro": {
           "contextWindow": 256000
         },
-        "openai/gpt-6.1-terra": {
+        "openai/gpt-6.2-terra": {
           "contextWindow": 256000
         },
-        "openai/gpt-6.1-terra-pro": {
+        "openai/gpt-6.2-terra-pro": {
           "contextWindow": 256000
         },
         "openrouter/auto": {

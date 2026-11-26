@@ -1,4 +1,4 @@
-model = "gpt-6.1-sol"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "xhigh"
 service_tier = "fast"
 sandbox_mode = "danger-full-access"
@@ -21,7 +21,7 @@ input = "/model gpt-6-astra --reasoning=high --speed=fast"
 
 [tui.presets.2]
 label = "Sol · xhigh · Fast"
-input = "/model gpt-6.1-sol --reasoning=xhigh --speed=fast"
+input = "/model gpt-6.2-sol --reasoning=xhigh --speed=fast"
 
 [tui.keymap.chat]
 open_presets = "ctrl-p"

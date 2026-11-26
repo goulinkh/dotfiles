@@ -25,5 +25,5 @@ providers:
         contextWindow: 250000
       claude-sonnet-5:
         contextWindow: 250000
-      gpt-6.1-sol:
+      gpt-6.2-sol:
         contextWindow: 250000

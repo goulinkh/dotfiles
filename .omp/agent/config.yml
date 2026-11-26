@@ -1,12 +1,12 @@
 setupVersion: 2
 enabledModels:
   - anthropic/claude-opus-5-5
-  - openai-codex/gpt-6.1-sol
+  - openai-codex/gpt-6.2-sol
 modelRoles:
   smol: github-copilot/claude-sonnet-5:xhigh
   opus: anthropic/claude-opus-5-5:high
-  sol: openai-codex/gpt-6.1-sol:xhigh
-  plan: openai-codex/gpt-6.1-sol:xhigh
+  sol: openai-codex/gpt-6.2-sol:xhigh
+  plan: openai-codex/gpt-6.2-sol:xhigh
   default: anthropic/claude-opus-5-5
 cycleOrder:
   - default
@@ -25,12 +25,13 @@ startup:
   quiet: true
 retry:
   fallbackChains:
-    github-copilot/gpt-6.1-sol:
+    github-copilot/gpt-6.2-sol:
       - openai-codex/gpt-6-sol
 tier:
-  openai: priority
+  openai: none
   anthropic: priority
   google: priority
+  subagent: none
 display:
   collapseCompacted: false
 statusLine:
@@ -50,3 +51,11 @@ statusLine:
     - cost
     - context_pct
   showHookStatus: false
+task:
+  agentModelOverrides:
+    task: openai-codex/gpt-6.2-sol:xhigh
+    scout: openai-codex/gpt-6.2-sol:xhigh
+    reviewer: openai-codex/gpt-6.2-sol:xhigh
+    security-reviewer: openai-codex/gpt-6.2-sol:xhigh
+    seance: openai-codex/gpt-6.2-sol:xhigh
+    sonic: openai-codex/gpt-6.2-sol:xhigh
