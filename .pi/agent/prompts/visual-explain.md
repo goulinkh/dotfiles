@@ -1,8 +1,8 @@
 ---
-description: Explain a source through a researched, interactive coded animation
-argument-hint: "[EPUB + section | PR | file, symbol, or repository | URL | concept] [options]"
+description: Build a crisp visual HTML explanation and open it side by side in terminal-browser
+argument-hint: "[PR | file, symbol, or repo | doc or URL | concept] [focus]"
 ---
-Read `~/.agents/skills/visual-explain/SKILL.md` and follow that skill with the current model.
+Read `~/.agents/skills/visual-explain/SKILL.md` and follow that skill.
 
-Target and options:
-${@:-Use the source and topic clearly identified in this conversation. If no target is clear, ask what I want explained.}
+Target and focus:
+${@:-Use the topic clearly identified in this conversation. If no target is clear, ask what I want visually explained.}
