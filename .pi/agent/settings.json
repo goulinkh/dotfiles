@@ -12,7 +12,7 @@
   "modelThinkingLevels": {
     "openai-codex/gpt-6-astra": "xhigh",
     "anthropic/claude-opus-5-5": "high",
-    "google/antigravity-gemini-4-neon": "high"
+    "google/antigravity-gemini-4-neon": "xhigh"
   },
   "defaultTools": [
     "+codemode",
@@ -28,7 +28,7 @@
     "git:github.com/goulinkh/pi-usage@b745e9206ba44c95825db7d1c8ee5bd54c7d26c7",
     "npm:better-claude-code-ui@0.1.9",
     "~/.config/pi/compact-status-line",
-    "git:github.com/goulinkh/pi-rich-markdown@9b2e1ffe57f1391777db9c828624da38cfff8543",
+    "git:github.com/goulinkh/pi-rich-markdown@264eb1ffba4934b685f2a956438151791cc04d3a",
     "npm:pi-btw@0.8.0",
     "git:github.com/goulinkh/pi-auto-title",
     "npm:pi-jev-wiki@1.0.4",

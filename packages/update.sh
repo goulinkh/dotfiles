@@ -72,6 +72,12 @@ if ! bash "$DIR/herdr.sh"; then
   failures=$((failures + 1))
 fi
 
+# terminal-browser and its agent skill symlinks.
+if ! bash "$DIR/terminal-browser.sh"; then
+  echo "   failed: packages/terminal-browser.sh" >&2
+  failures=$((failures + 1))
+fi
+
 # SF Pro Text for Herdr's UI font, where it's missing (macOS only).
 if ! bash "$DIR/sf-pro.sh"; then
   echo "   failed: packages/sf-pro.sh" >&2

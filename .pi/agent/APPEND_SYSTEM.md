@@ -39,3 +39,7 @@ Choose `bash` or Rex on your own based on what the work needs, without waiting t
 - **Respect existing panes:** read existing panes when relevant (e.g. to check whether a server is already running or inspect logs the user mentions), but never type into, interrupt, clear, or close a pane you did not create unless explicitly asked.
 - **Stay out of the way:** open agent-created processes in an unfocused new tab labeled `pi: <purpose>` (split beside the current pane only when side-by-side visibility is helpful or requested). Never steal focus unless asked.
 - **Clean up or hand off:** close temporary panes/tabs when done. Leave a pane running only if later steps need it or the user wants it kept open, and mention anything left running at the end of the turn.
+
+## Browser
+
+Use `terminal-browser` (see the `terminal-browser` skill) as the default browser for viewing and driving web pages, local dev servers, remote `--ssh` previews, and local HTML plans or visual explanations. Let `terminal-browser open <url-or-file> --split right` create its own Rex split rather than launching it inside a background Rex tab.

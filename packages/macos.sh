@@ -20,6 +20,9 @@ bash "$DIR/common.sh"
 # Herdr app and herdr-core.
 bash "$DIR/herdr.sh"
 
+# terminal-browser and its agent skills.
+bash "$DIR/terminal-browser.sh"
+
 # SF Pro Text, for Herdr's UI font.
 bash "$DIR/sf-pro.sh"
 

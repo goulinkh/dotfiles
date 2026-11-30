@@ -47,3 +47,6 @@ bash "$DIR/rex.sh"
 
 # herdr-core (hc), so Herdr on other machines can run terminals here.
 bash "$DIR/herdr.sh"
+
+# terminal-browser and its agent skills.
+bash "$DIR/terminal-browser.sh"
