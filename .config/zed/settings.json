@@ -3,9 +3,9 @@
 // from the command palette to see everything else.
 {
   "markdown_preview": {
-    "font_size": 14.5
+    "font_size": 14
   },
-  "agent_buffer_font_size": 14.5,
+  "agent_buffer_font_size": 14,
   "lsp": {
     "terrazzo-lsp": {
       "settings": {
@@ -100,10 +100,10 @@
     "dark": "Material Icon Theme",
   },
   "ui_font_family": ".ZedSans",
-  "ui_font_size": 16,
+  "ui_font_size": 15,
   "buffer_font_family": "Maple Mono NF",
-  "buffer_font_size": 14.5,
-  "agent_ui_font_size": 16,
+  "buffer_font_size": 14,
+  "agent_ui_font_size": 15,
   "buffer_font_features": {
     "calt": true, // standard ligatures (-> => != etc)
     "cv02": true, // alternative `a` with top arm
