@@ -48,6 +48,7 @@ FILES=(
   .pi/agent/settings.json
   .pi/agent/models.json
   .pi/agent/pi-auto-title.json
+  .pi/agent/web-search.json
   .pi/agent/APPEND_SYSTEM.md
   .pi/agent/prompts/explain.md
   .pi/agent/prompts/visual-explain.md
