@@ -3,10 +3,38 @@
 # (no manual `terminal-browser setup` needed).
 #
 #   macOS  Homebrew cask (`brew install --cask terminal-browser`)
-#   Linux  official installer into ~/.local/bin/terminal-browser
+#   Linux  Electron libraries via apt where available, then the official installer
 set -euo pipefail
 
 export PATH="$HOME/.local/bin:$PATH"
+
+install_apt_runtime() {
+  command -v apt-get >/dev/null 2>&1 || return 0
+
+  local arch pkg
+  local -a missing=() packages=()
+  arch="$(dpkg --print-architecture)"
+  # GTK pulls in ATK, AT-SPI, Cairo, and Pango.
+  for pkg in libgtk-3-0 libcups2 libasound2 libxdamage1 libgbm1 libnss3 libudev1; do
+    if [ "$(dpkg-query -W -f='${db:Status-Status}' "$pkg:$arch" 2>/dev/null)" = installed ] ||
+       [ "$(dpkg-query -W -f='${db:Status-Status}' "${pkg}t64:$arch" 2>/dev/null)" = installed ]; then
+      continue
+    fi
+    missing+=("$pkg")
+  done
+  [ "${#missing[@]}" -gt 0 ] || return 0
+
+  echo "==> Installing terminal-browser runtime libraries (sudo)"
+  sudo apt-get update -qq
+  for pkg in "${missing[@]}"; do
+    # Newer Debian/Ubuntu releases renamed some packages; libasound2 may be virtual.
+    if LC_ALL=C apt-cache policy "${pkg}t64" | grep -E '^[[:space:]]*Candidate: [0-9]' >/dev/null; then
+      pkg="${pkg}t64"
+    fi
+    packages+=("$pkg")
+  done
+  sudo apt-get install -y --no-install-recommends "${packages[@]}"
+}
 
 os="$(uname -s)"
 case "$os" in
@@ -26,6 +54,7 @@ case "$os" in
     fi
     ;;
   Linux)
+    install_apt_runtime
     if command -v terminal-browser >/dev/null 2>&1; then
       echo "==> Updating terminal-browser"
       TERMINAL_BROWSER_SKIP_SETUP=1 terminal-browser upgrade </dev/null
