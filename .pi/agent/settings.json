@@ -23,6 +23,7 @@
   "hideThinkingBlock": true,
   "quietStartup": true,
   "tuiMode": "regular",
+  "//": "Keep @cortexkit/pi-antigravity-auth unpinned (no @version) so pi update --extensions installs the newest release; exact npm versions are never checked for updates.",
   "packages": [
     "npm:pi-notify@1.4.0",
     "git:github.com/goulinkh/pi-usage@b745e9206ba44c95825db7d1c8ee5bd54c7d26c7",
@@ -34,7 +35,7 @@
     "npm:pi-jev-wiki@1.0.4",
     "git:github.com/earendil-works/pi-review@f1de050504936046c0f85b21fec0e0a93ef394eb",
     "git:github.com/goulinkh/pi-jev-router@a6d9e994c9f5f2374d51ed04fc2eb6ceb3f67a97",
-    "npm:@cortexkit/pi-antigravity-auth@3.2.5",
+    "npm:@cortexkit/pi-antigravity-auth",
     "git:github.com/dmmulroy/rex-sdk@43fe9ba3028ce687b66e451a9549f8262abf92b9"
   ],
   "lastChangelogVersion": "1.7.0",
