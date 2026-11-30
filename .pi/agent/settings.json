@@ -5,12 +5,14 @@
     "anthropic/claude-opus-5-5",
     "openai-codex/gpt-6.2-sol",
     "anthropic/claude-fable-5-2",
-    "openai-codex/gpt-6-astra"
+    "openai-codex/gpt-6-astra",
+    "google/antigravity-gemini-4-neon"
   ],
   "defaultThinkingLevel": "xhigh",
   "modelThinkingLevels": {
     "openai-codex/gpt-6-astra": "xhigh",
-    "anthropic/claude-opus-5-5": "high"
+    "anthropic/claude-opus-5-5": "high",
+    "google/antigravity-gemini-4-neon": "high"
   },
   "defaultTools": [
     "+codemode",
@@ -19,12 +21,11 @@
     "+ls"
   ],
   "hideThinkingBlock": true,
-  "showCacheMissNotices": true,
   "quietStartup": true,
   "tuiMode": "regular",
   "packages": [
     "npm:pi-notify@1.4.0",
-    "git:github.com/goulinkh/pi-usage@346168fc7b025404bdca0481cd1e17020d1f9494",
+    "git:github.com/goulinkh/pi-usage@b745e9206ba44c95825db7d1c8ee5bd54c7d26c7",
     "npm:better-claude-code-ui@0.1.9",
     "~/.config/pi/compact-status-line",
     "git:github.com/goulinkh/pi-rich-markdown@9b2e1ffe57f1391777db9c828624da38cfff8543",
@@ -32,9 +33,10 @@
     "git:github.com/goulinkh/pi-auto-title",
     "npm:pi-jev-wiki@1.0.4",
     "git:github.com/earendil-works/pi-review@f1de050504936046c0f85b21fec0e0a93ef394eb",
-    "git:github.com/goulinkh/pi-jev-router@a6d9e994c9f5f2374d51ed04fc2eb6ceb3f67a97"
+    "git:github.com/goulinkh/pi-jev-router@a6d9e994c9f5f2374d51ed04fc2eb6ceb3f67a97",
+    "npm:@cortexkit/pi-antigravity-auth@3.2.5"
   ],
-  "lastChangelogVersion": "1.5.2",
+  "lastChangelogVersion": "1.7.0",
   "pi-usage": {
     "usageMode": "used",
     "usagePlacement": "inlineFooter",
@@ -47,5 +49,11 @@
   },
   "markdown": {
     "mermaid": "off"
+  },
+  "notices": {
+    "cacheMisses": true,
+    "cacheWarming": true,
+    "compactionCosts": true,
+    "reasoningDrops": true
   }
 }
