@@ -53,6 +53,7 @@ FILES=(
   .pi/agent/prompts/visual-explain.md
   .pi/agent/extensions/fast-mode.json
   .pi/agent/extensions/openrouter-vertex.ts
+  .pi/agent/extensions/rex-session.ts
   .pi/agent/extensions/jev-wiki-vault
   # pi-review and the Claude /review skill read REVIEW_GUIDELINES.md beside
   # the nearest .pi (or .claude) directory, which is ~ for most projects.

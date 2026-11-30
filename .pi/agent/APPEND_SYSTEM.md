@@ -29,3 +29,13 @@ Use these CLIs via `bash` instead of web scraping or hand-rolled API calls when 
 
 - `gh` (GitHub CLI): use for GitHub repositories, issues, pull requests (including native stacks via `gh api repos/{owner}/{repo}/stacks`), and workflow runs. Examples: `gh pr view <N> --json title,body`, `gh issue list --repo <owner>/<repo>`, `gh run list`, and `gh api <endpoint>`. Prefer `gh api` over raw `curl` against `api.github.com`; it handles authentication and supports pagination with `--paginate`.
 - `lp` (Launchpad CLI): use for Launchpad bugs, bug tasks, comments, merge proposals, projects, repositories, and API operations. Use `lp --help`, `lp <command> --help`, or `lp schema` to discover commands and inputs. Examples: `lp merge-proposal current` and `lp api operations --compact`. Launchpad bugs and target-specific bug tasks are distinct; merge proposals are not GitHub pull requests. Stack proposals using prerequisites (`create --prerequisite-ref` and `--prerequisite-repository`). Write operations require `--yes`; use it only for user-authorized actions. Use `--dry-run` to validate a request without executing it.
+
+## Execution surface: `bash` vs Rex
+
+Choose `bash` or Rex on your own based on what the work needs, without waiting to be asked.
+
+- **`bash`** (default): headless, stateless commands whose output only the agent needs—queries, git/CLI plumbing, builds, typechecks, linters, and tests.
+- **Rex**: live, persistent PTYs in your shared workspace—dev servers, watchers, REPLs, debuggers, interactive/TUI commands, stateful shells, or inspecting panes you already have open. Use Rex instead of `&`, `nohup`, or `tmux`. Prefer `tools.rex_*` over the `rex` CLI when available; fall back to `bash` outside Rex.
+- **Respect existing panes:** read existing panes when relevant (e.g. to check whether a server is already running or inspect logs the user mentions), but never type into, interrupt, clear, or close a pane you did not create unless explicitly asked.
+- **Stay out of the way:** open agent-created processes in an unfocused new tab labeled `pi: <purpose>` (split beside the current pane only when side-by-side visibility is helpful or requested). Never steal focus unless asked.
+- **Clean up or hand off:** close temporary panes/tabs when done. Leave a pane running only if later steps need it or the user wants it kept open, and mention anything left running at the end of the turn.
