@@ -32,13 +32,13 @@
     "git:github.com/goulinkh/pi-rich-markdown@264eb1ffba4934b685f2a956438151791cc04d3a",
     "npm:pi-btw@0.8.0",
     "git:github.com/goulinkh/pi-auto-title",
-    "npm:pi-jev-wiki@1.0.4",
     "git:github.com/earendil-works/pi-review@f1de050504936046c0f85b21fec0e0a93ef394eb",
     "git:github.com/goulinkh/pi-jev-router@a6d9e994c9f5f2374d51ed04fc2eb6ceb3f67a97",
     "npm:@cortexkit/pi-antigravity-auth",
     "git:github.com/dmmulroy/rex-sdk@43fe9ba3028ce687b66e451a9549f8262abf92b9",
     "npm:pi-web-search@1.7.0",
-    "npm:pi-ghost-autocomplete@0.23.2"
+    "npm:pi-ghost-autocomplete@0.23.2",
+    "npm:pi-memory@0.4.2"
   ],
   "lastChangelogVersion": "1.7.0",
   "pi-usage": {
@@ -49,7 +49,8 @@
     }
   },
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:pi-jev-wiki@1.0.4\",\"scope\":\"user\"}": "1.0.4"
+    "{\"source\":\"npm:pi-ghost-autocomplete@0.23.2\",\"scope\":\"user\"}": "0.23.2",
+    "{\"source\":\"npm:pi-memory@0.4.2\",\"scope\":\"user\"}": "0.4.2"
   },
   "markdown": {
     "mermaid": "off"

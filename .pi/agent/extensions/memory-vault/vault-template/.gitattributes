@@ -1,0 +1,3 @@
+# pi-memory appends to its Markdown files (MEMORY.md, SCRATCHPAD.md, daily/*.md):
+# keep both sides' lines when two machines edit the same file.
+memory/**/*.md merge=union

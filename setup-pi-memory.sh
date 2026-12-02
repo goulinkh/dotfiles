@@ -1,24 +1,26 @@
 #!/usr/bin/env bash
-# Set up Pi's long-term memory (pi-jev-wiki) on this machine:
+# Set up Pi's long-term memory (pi-memory) on this machine:
 #   1. clone the private vault (goulinkh/pi-wiki-vault) to ~/pi-wiki-vault, seeding it if empty
-#   2. write ~/.pi/agent/jev-wiki.json from the template (absolute paths differ per OS)
+#   2. link ~/.pi/agent/memory (pi-memory's folder) to the vault's memory/ folder
 #   3. install a 15-minute background sync: launchd on macOS, a systemd user timer on Ubuntu
-# The jev-wiki-vault Pi extension does the rest at session start: it points each project at
-# its folder in the vault, writes the OpenRouter key file (from /login openrouter) and syncs.
+#   4. remove what the earlier pi-jev-wiki setup left behind
+# The memory-vault Pi extension syncs at session start, after work, and at exit.
 # Safe to re-run; install.sh and sync.sh call it.
 set -euo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-EXT="$DIR/.pi/agent/extensions/jev-wiki-vault"
+EXT="$DIR/.pi/agent/extensions/memory-vault"
 AGENT_DIR="${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}"
 VAULT="${PI_WIKI_VAULT:-$HOME/pi-wiki-vault}"
 REMOTE="${PI_WIKI_VAULT_REMOTE:-git@github.com:goulinkh/pi-wiki-vault.git}"
 # Used when SSH to GitHub fails; git then authenticates through gh (gh auth setup-git).
 HTTPS_REMOTE="https://github.com/goulinkh/pi-wiki-vault.git"
-SYNC="$AGENT_DIR/extensions/jev-wiki-vault/vault-sync.sh"
-LABEL="com.goulinkh.pi-wiki-vault-sync"
+SYNC="$AGENT_DIR/extensions/memory-vault/vault-sync.sh"
+LABEL="com.goulinkh.pi-memory-vault-sync"
+UNIT="pi-memory-vault-sync"
+MEMORY="$AGENT_DIR/memory"
 
-echo "==> Pi memory vault (pi-jev-wiki)"
+echo "==> Pi memory vault (pi-memory)"
 
 if [ ! -d "$VAULT/.git" ]; then
   if GIT_SSH_COMMAND="ssh -o BatchMode=yes -o ConnectTimeout=15" git clone -q "$REMOTE" "$VAULT" 2>/dev/null; then
@@ -26,16 +28,16 @@ if [ ! -d "$VAULT/.git" ]; then
   elif [ -z "${PI_WIKI_VAULT_REMOTE:-}" ] && GIT_TERMINAL_PROMPT=0 git clone -q "$HTTPS_REMOTE" "$VAULT" 2>/dev/null; then
     echo "   cloned $HTTPS_REMOTE -> $VAULT (SSH to GitHub failed)"
   else
-    echo "   could not clone the vault over SSH or HTTPS — check GitHub access (ssh -T git@github.com, gh auth status), then re-run: ./setup-pi-wiki.sh" >&2
+    echo "   could not clone the vault over SSH or HTTPS — check GitHub access (ssh -T git@github.com, gh auth status), then re-run: ./setup-pi-memory.sh" >&2
     exit 1
   fi
 fi
 
-# Seed a fresh vault with its README, ignore rules, merge rules, and project aliases.
-for f in README.md .gitignore .gitattributes projects.json; do
+# Seed a fresh vault with its README, ignore rules, and merge rules.
+for f in README.md .gitignore .gitattributes; do
   [ -e "$VAULT/$f" ] || { cp "$EXT/vault-template/$f" "$VAULT/$f"; echo "   seeded $f"; }
 done
-mkdir -p "$VAULT/global" "$VAULT/projects"
+mkdir -p "$VAULT/memory"
 
 # Background commits must not need a signing key or a prompt.
 git -C "$VAULT" symbolic-ref -q HEAD >/dev/null || git -C "$VAULT" checkout -q main
@@ -44,29 +46,37 @@ git -C "$VAULT" config commit.gpgsign false
 git -C "$VAULT" config branch.main.remote origin
 git -C "$VAULT" config branch.main.merge refs/heads/main
 
-# pi-jev-wiki config: resolve paths for this machine.
-escape() { printf '%s' "$1" | sed -e 's/[\\|&]/\\&/g'; }
-rendered="$(sed -e "s|\${PI_AGENT_DIR}|$(escape "$AGENT_DIR")|g" \
-                -e "s|\${PI_WIKI_VAULT}|$(escape "$VAULT")|g" "$EXT/jev-wiki.template.json")"
+# pi-memory writes to ~/.pi/agent/memory; point it at the vault. Memory written before
+# the link existed moves into the vault, unless the vault already holds a file by that name.
 mkdir -p "$AGENT_DIR"
-# Compare as JSON when jq is available: pi-jev-wiki reformats the file when it saves settings.
-same_config() {
-  [ -e "$AGENT_DIR/jev-wiki.json" ] || return 1
-  if command -v jq >/dev/null 2>&1; then
-    [ "$(jq -S . "$AGENT_DIR/jev-wiki.json" 2>/dev/null)" = "$(printf '%s' "$rendered" | jq -S .)" ]
+if [ -L "$MEMORY" ]; then
+  [ "$(readlink "$MEMORY")" = "$VAULT/memory" ] || ln -sfn "$VAULT/memory" "$MEMORY"
+elif [ -d "$MEMORY" ]; then
+  if (cd "$MEMORY" && find . -type f | while IFS= read -r f; do [ ! -e "$VAULT/memory/$f" ] || exit 1; done); then
+    cp -R "$MEMORY/." "$VAULT/memory/"
+    rm -rf "$MEMORY"
+    ln -s "$VAULT/memory" "$MEMORY"
+    echo "   moved existing memory into the vault"
   else
-    [ "$(cat "$AGENT_DIR/jev-wiki.json")" = "$rendered" ]
+    echo "   $MEMORY and $VAULT/memory both hold files with the same names; merge them by hand, delete $MEMORY, and re-run" >&2
   fi
-}
-if ! same_config; then
-  [ -e "$AGENT_DIR/jev-wiki.json" ] && cp "$AGENT_DIR/jev-wiki.json" "$AGENT_DIR/jev-wiki.json.bak"
-  printf '%s\n' "$rendered" >"$AGENT_DIR/jev-wiki.json"
-  echo "   wrote $AGENT_DIR/jev-wiki.json (edit the template in dotfiles, not this file)"
+else
+  ln -s "$VAULT/memory" "$MEMORY"
 fi
+[ -L "$MEMORY" ] && echo "   $MEMORY -> $VAULT/memory"
 chmod +x "$EXT/vault-sync.sh"
+
+# Earlier pi-jev-wiki setup: its config, key file, semantic index, extension link, and sync timer.
+rm -rf "$AGENT_DIR/jev-wiki" "$AGENT_DIR/jev-wiki.json" "$AGENT_DIR/jev-wiki.json.bak" "$AGENT_DIR/jev-wiki.env"
+[ -L "$AGENT_DIR/extensions/jev-wiki-vault" ] && rm -f "$AGENT_DIR/extensions/jev-wiki-vault"
 
 case "$(uname -s)" in
   Darwin)
+    old_plist="$HOME/Library/LaunchAgents/com.goulinkh.pi-wiki-vault-sync.plist"
+    if [ -e "$old_plist" ]; then
+      launchctl bootout "gui/$(id -u)/com.goulinkh.pi-wiki-vault-sync" >/dev/null 2>&1 || true
+      rm -f "$old_plist"
+    fi
     plist="$HOME/Library/LaunchAgents/$LABEL.plist"
     mkdir -p "$(dirname "$plist")"
     content="$(cat <<EOF
@@ -105,21 +115,22 @@ EOF
   Linux)
     if systemctl --user show-environment >/dev/null 2>&1; then
       units="$HOME/.config/systemd/user"
+      if [ -e "$units/pi-wiki-vault-sync.timer" ]; then
+        systemctl --user disable --now pi-wiki-vault-sync.timer >/dev/null 2>&1 || true
+        rm -f "$units/pi-wiki-vault-sync.timer" "$units/pi-wiki-vault-sync.service"
+      fi
       mkdir -p "$units"
-      cat >"$units/pi-wiki-vault-sync.service" <<EOF
+      cat >"$units/$UNIT.service" <<EOF
 [Unit]
-Description=Sync the Pi memory vault (pi-jev-wiki)
+Description=Sync the Pi memory vault (pi-memory)
 After=network-online.target
 
 [Service]
 Type=oneshot
 Environment=PI_WIKI_VAULT=$VAULT
 ExecStart=/bin/bash $SYNC sync
-# The index refresh may start pi-jev-wiki's shared embedder; leave it serving Pi sessions
-# until its own idle exit instead of stopping it with the job.
-KillMode=process
 EOF
-      cat >"$units/pi-wiki-vault-sync.timer" <<EOF
+      cat >"$units/$UNIT.timer" <<EOF
 [Unit]
 Description=Sync the Pi memory vault every 15 minutes
 
@@ -132,15 +143,11 @@ Persistent=true
 WantedBy=timers.target
 EOF
       systemctl --user daemon-reload
-      systemctl --user enable --now pi-wiki-vault-sync.timer >/dev/null 2>&1 \
-        && echo "   systemd: pi-wiki-vault-sync.timer syncs every 15 minutes" \
-        || echo "   systemd: could not enable pi-wiki-vault-sync.timer" >&2
+      systemctl --user enable --now "$UNIT.timer" >/dev/null 2>&1 \
+        && echo "   systemd: $UNIT.timer syncs every 15 minutes" \
+        || echo "   systemd: could not enable $UNIT.timer" >&2
     else
       echo "   no systemd user session — Pi still syncs on session start, after work, and at exit" >&2
     fi
     ;;
 esac
-
-if ! jq -e '.openrouter.key // empty' "$AGENT_DIR/auth.json" >/dev/null 2>&1; then
-  echo "   next: run /login openrouter in Pi so the wiki can reach Jev"
-fi

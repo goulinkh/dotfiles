@@ -1,21 +1,19 @@
 #!/usr/bin/env bash
-# Sync the pi-jev-wiki memory vault with its git remote.
+# Sync the pi-memory vault with its git remote.
 #
 #   vault-sync.sh [sync]   commit local changes, rebase onto the remote, push (default)
 #   vault-sync.sh status   print the last result and any pending conflict
 #
-# Runs from the jev-wiki-vault Pi extension and from a launchd/systemd timer, so it
-# never prompts and never force-pushes. Append-only files merge by union (see the
-# vault's .gitattributes); generated files take the remote copy and are rebuilt by
-# pi-jev-wiki. Any other conflict aborts the rebase, keeps the local commit, and
-# leaves a note in .git/vault-sync-conflict that the extension shows in Pi.
-# After a sync that moved HEAD it brings this machine's semantic index up to date
-# (reindex.ts), so pages other machines wrote are found by meaning, not just keywords.
+# Runs from the memory-vault Pi extension and from a launchd/systemd timer, so it never
+# prompts and never force-pushes. Memory files are append-mostly Markdown and merge by
+# union (see the vault's .gitattributes). Any other conflict aborts the rebase, keeps the
+# local commit, and leaves a note in .git/vault-sync-conflict that the extension shows in Pi.
+# After a sync that moved HEAD it re-indexes the memory with qmd, so notes other machines
+# wrote turn up in memory_search (pi-memory only re-indexes after its own writes).
 # Bash 3.2 compatible (macOS /bin/bash).
 set -uo pipefail
 
 VAULT="${PI_WIKI_VAULT:-$HOME/pi-wiki-vault}"
-HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MODE="${1:-sync}"
 BRANCH="main"
 export GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -o BatchMode=yes -o ConnectTimeout=15}"
@@ -23,7 +21,7 @@ export GIT_TERMINAL_PROMPT=0
 export GIT_EDITOR=true
 
 if [ ! -d "$VAULT/.git" ]; then
-  echo "vault-sync: no vault at $VAULT (run ~/dotfiles/setup-pi-wiki.sh)" >&2
+  echo "vault-sync: no vault at $VAULT (run ~/dotfiles/setup-pi-memory.sh)" >&2
   exit 2
 fi
 
@@ -58,33 +56,28 @@ finish() { # finish <exit code> <status message>
   exit "$1"
 }
 
-# The timers run without the login shell's PATH, where mise puts node.
-find_node() {
+# The timers run without the login shell's PATH, where mise puts qmd.
+find_qmd() {
   local candidate
-  for candidate in "${PI_WIKI_NODE:-}" "$HOME/.local/share/mise/shims/node" "$(command -v node 2>/dev/null)"; do
+  for candidate in "${PI_MEMORY_QMD:-}" "$HOME/.local/share/mise/shims/qmd" "$(command -v qmd 2>/dev/null)"; do
     [ -n "$candidate" ] && [ -x "$candidate" ] && { echo "$candidate"; return 0; }
   done
   return 1
 }
 
-# 3. Re-embed what changed since the last indexed HEAD: pages pulled from other machines,
-#    new project wikis, deleted ones. A failure is retried on the next run.
+# 3. Re-index what changed since the last indexed HEAD. pi-memory creates the qmd
+#    collection on its first session start; until then there is nothing to refresh.
 refresh_index() {
-  local head node out code
+  local head qmd
   head="$(g rev-parse -q --verify HEAD 2>/dev/null)" || return 0
   [ "$head" = "$(cat "$INDEXED" 2>/dev/null)" ] && return 0
-  if ! node="$(find_node)"; then
-    log "index: skipped, node not found (set PI_WIKI_NODE)"
+  qmd="$(find_qmd)" || { echo "$head" >"$INDEXED"; return 0; }
+  "$qmd" collection show pi-memory >/dev/null 2>&1 || { echo "$head" >"$INDEXED"; return 0; }
+  if "$qmd" update >>"$LOG" 2>&1 && "$qmd" embed >>"$LOG" 2>&1; then
     echo "$head" >"$INDEXED"
-    return 0
+  else
+    log "index: qmd refresh failed; retrying on the next run"
   fi
-  out="$("$node" "$HERE/reindex.ts" 2>&1)"
-  code=$?
-  [ -n "$out" ] && printf '%s\n' "$out" | while IFS= read -r line; do log "index: $line"; done
-  case "$code" in
-    0 | 3) echo "$head" >"$INDEXED" ;;
-    *) [ -n "$out" ] || log "index: failed (exit $code)" ;;
-  esac
   return 0
 }
 
@@ -118,51 +111,17 @@ if ! mkdir "$LOCK" 2>/dev/null; then
 fi
 trap 'rm -rf "$LOCK"' EXIT
 
-# Leave the vault alone while pi-jev-wiki holds a write lock (it breaks stale ones at 30 s).
-if [ -n "$(find "$VAULT" -path '*/.jev-wiki/lock' -mmin -2 2>/dev/null | head -n 1)" ]; then
-  log "a wiki write is in progress; skipping this run"
-  exit 0
-fi
-
 in_rebase() { [ -d "$GITDIR/rebase-merge" ] || [ -d "$GITDIR/rebase-apply" ]; }
 unmerged() { g diff --name-only --diff-filter=U; }
-
-# Resolve conflicts in generated files by taking the remote copy. During a rebase
-# "ours" is the branch being rebased onto, i.e. the remote. Returns 1 when other
-# conflicted files remain.
-resolve_generated() {
-  local file remaining=""
-  while IFS= read -r file; do
-    [ -n "$file" ] || continue
-    case "$file" in
-      */wiki/index.md | */wiki/toc.md | */wiki/toc/* | */.jev-wiki/toc.json | */.jev-wiki/raw-index.json)
-        if g checkout --ours -- "$file" 2>/dev/null; then
-          g add -- "$file"
-        else
-          g rm -q -- "$file" >/dev/null 2>&1 || true
-        fi
-        ;;
-      *) remaining="$remaining $file" ;;
-    esac
-  done <<EOF
-$(unmerged)
-EOF
-  [ -z "$remaining" ]
-}
 
 rebase_onto_remote() {
   g rev-parse -q --verify "refs/remotes/origin/$BRANCH" >/dev/null || return 0 # remote still empty
   g rebase -q "origin/$BRANCH" >/dev/null 2>&1 && return 0
+  # A commit that became empty against the remote is skipped; anything else is a real conflict.
   local rounds=0
-  while in_rebase && [ "$rounds" -lt 100 ]; do
+  while in_rebase && [ -z "$(unmerged)" ] && [ "$rounds" -lt 100 ]; do
     rounds=$((rounds + 1))
-    if [ -n "$(unmerged)" ]; then
-      resolve_generated || break
-    fi
-    if ! g rebase --continue >/dev/null 2>&1; then
-      # A commit that became empty after resolution is skipped; new conflicts loop.
-      [ -z "$(unmerged)" ] && g rebase --skip >/dev/null 2>&1
-    fi
+    g rebase --continue >/dev/null 2>&1 || g rebase --skip >/dev/null 2>&1 || break
   done
   if in_rebase; then
     local files
@@ -182,13 +141,16 @@ rebase_onto_remote() {
 g symbolic-ref -q HEAD >/dev/null || finish 2 "error: detached HEAD in $VAULT; check out $BRANCH"
 in_rebase && finish 1 "error: a rebase is already in progress in $VAULT; resolve it first"
 
-# 1. Commit local changes.
+# 1. Commit local changes, named after the files they touch.
 g add -A
 if ! g diff --cached --quiet; then
-  projects="$(g diff --cached --name-only | awk -F/ '$1 == "projects" && NF > 2 { print $2; next } { print $1 }' | sort -u | paste -sd, - | sed 's/,/, /g')"
+  changed="$(g diff --cached --name-only | sed 's#^memory/##')"
+  count="$(printf '%s\n' "$changed" | wc -l | tr -d ' ')"
+  summary="$(printf '%s\n' "$changed" | head -n 3 | paste -sd, - | sed 's/,/, /g')"
+  [ "$count" -gt 3 ] && summary="$summary, +$((count - 3)) more"
   host="$(hostname -s 2>/dev/null || hostname)"
-  g commit -q -m "sync($host): $projects" || finish 2 "error: commit failed"
-  log "committed: $projects"
+  g commit -q -m "sync($host): $summary" || finish 2 "error: commit failed"
+  log "committed: $summary"
 fi
 g rev-parse -q --verify HEAD >/dev/null || finish 0 "ok: nothing to sync yet"
 

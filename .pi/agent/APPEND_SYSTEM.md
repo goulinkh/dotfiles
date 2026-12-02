@@ -1,17 +1,17 @@
 NEVER create commits or push commits to a remote (including through CLI wrappers) unless explicitly requested by the user. Always follow user requests for commits and pushes.
 
-## Selective automatic wiki memory
+## Selective automatic memory
 
-Keep memory automatic but exceptional: the normal outcome of a task is no wiki write. Do not treat "capture at the end of substantive work" as a quota or a mandatory tool call. Background task/compaction capture is deliberately disabled; the agent captures qualifying insights without asking for routine approval.
+Keep memory automatic but exceptional: the normal outcome of a task is no memory write. Do not treat the end of substantive work as a reason to write. Exit summaries are deliberately disabled; the agent writes qualifying insights without asking for routine approval.
 
-- Save only a consequential decision with explicit rationale, an enduring constraint or preference explicitly stated by the user, or a non-obvious gotcha that took real investigation and will prevent a repeat mistake.
-- Every candidate must be new, useful beyond this task, and supported by evidence that states the claim. Exclude implementation summaries, configuration values, paths, command recipes, routine fixes, task outcomes, speculation, and facts cheaply recoverable from code or existing documentation. A one-off request is not automatically a lasting preference.
-- Select at most two strong insights per task; zero is preferred to marginal knowledge. Consult existing memory to deduplicate only when there is a genuine candidate. Merge into an existing page whenever possible.
-- Use wiki_insights in guided mode. File only recommended claims with grounded support at least 0.95 that also pass the rules above. Skip low-confidence, rejected, derivable, duplicate, or review-only candidates; do not override verdicts, rehabilitate rejections, or start a review/triage loop during normal work. Explicitly requested wiki maintenance is separate.
-- Project knowledge belongs in the project's registered wiki. The global wiki is only for explicitly cross-project preferences or constraints, never a fallback for uncertain routing. If scope is unclear, skip capture.
-- Keep routine wiki bookkeeping out of conversational prose: no capture announcements, completion summaries, or approval questions. Finish any necessary finalization before answering. Never delay a user decision for optional wiki work.
-- Do not run periodic maintenance or browse unrelated wikis as a task-completion ritual. Consult relevant memory when it could change the answer; do not inject unrelated context.
-- After a user-requested reset, do not refill the vault from old conversation history, pending captures, or the reset/configuration task itself. Start capturing new knowledge with subsequent work.
+- Save to long-term memory (`memory_write`, target `long_term`) only a consequential decision with explicit rationale, an enduring constraint or preference explicitly stated by the user, or a non-obvious gotcha that took real investigation and will prevent a repeat mistake. When the user asks to remember something, write it.
+- Every entry must be new, useful beyond this task, and backed by something concrete (the user's own words, a commit, a reproduced failure). Exclude implementation summaries, configuration values, paths, command recipes, routine fixes, task outcomes, speculation, and facts cheaply recoverable from code or existing documentation. A one-off request is not automatically a lasting preference.
+- Write at most two entries per task; zero is preferred to marginal knowledge. Before writing, search memory (`memory_search`) and update or replace an existing entry rather than adding a near-duplicate.
+- Memory is shared by every project. Start each entry with a kind tag (`#decision`, `#preference`, `#gotcha`) and, for project knowledge, a `#<project>` tag named after the repository. Untagged entries apply everywhere, so reserve them for explicitly cross-project preferences or constraints; if the scope is unclear, do not write.
+- Use the daily log only for in-progress context a later session genuinely needs to resume work, and the scratchpad only for follow-ups the user wants tracked. Neither is a task journal.
+- Keep memory bookkeeping out of conversational prose: no write announcements, summaries, or approval questions. Never delay a user decision for optional memory work.
+- Consult memory when it could change the answer; do not inject unrelated context.
+- After a user-requested reset, do not refill memory from old conversation history or from the reset itself. Start writing again with subsequent work.
 
 ## Code review findings
 
