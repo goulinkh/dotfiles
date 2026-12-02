@@ -2,7 +2,15 @@
 #   cp .zsh.local ~/.zsh.local && $EDITOR ~/.zsh.local
 
 export VAULT_ADDR=""
-export OPENROUTER_API_KEY=""
+# Secrets live in the OS secret store, never in this file. Store one with:
+#   macOS:  security add-generic-password -a "$USER" -s <name> -w
+#   Linux:  mkdir -p ~/.config/credstore.encrypted && systemd-ask-password -n --echo=masked "<name>:" | systemd-creds --user encrypt --name=<name> - ~/.config/credstore.encrypted/<name>
+_secret() {
+  if [[ $OSTYPE == darwin* ]]; then security find-generic-password -a "$USER" -s "$1" -w
+  else systemd-creds --user decrypt --name="$1" "$HOME/.config/credstore.encrypted/$1" -
+  fi 2>/dev/null
+}
+export OPENROUTER_API_KEY="$(_secret openrouter-api-key)"
 export KIMI_API_TOKEN=""
 export LAUNCHPAD_USERNAME="goulinkh"
 export ORBSTACK_MAIN_VM_HOST="launchpad-container"

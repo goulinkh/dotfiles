@@ -19,7 +19,8 @@ done
 # (TOKEN/SECRET/KEY/PASS/CREDENTIAL/AUTH) carries a real literal value, so no
 # secret gets pulled into / pushed from version control. Non-secret config
 # (usernames, hosts, URLs, model slugs) may keep literal values.
-# A value is "real" if, stripped of quotes, it is non-empty and not a $VAR ref.
+# A value is "real" if, stripped of quotes, it is non-empty, not a $VAR ref,
+# and not a secret-store lookup ($(_secret name) or $(security find-generic-password ...)).
 leaked="$(awk '
   /^export [A-Z_]+=/ {
     eq = index($0, "=")
@@ -28,7 +29,7 @@ leaked="$(awk '
     v = substr($0, eq + 1)
     sub(/[[:space:]]*#.*$/, "", v)
     gsub(/^["'\'']|["'\'']$/, "", v)
-    if (v != "" && v !~ /^\$\{?[A-Za-z_]/) print NR": "$0
+    if (v != "" && v !~ /^\$\{?[A-Za-z_]/ && v !~ /^\$\((_secret|security find-generic-password) /) print NR": "$0
   }' "$DIR/.zsh.local" 2>/dev/null)"
 if [ -n "$leaked" ]; then
   echo "ERROR: repo .zsh.local has non-empty values — secrets belong in ~/.zsh.local, not the repo:" >&2
