@@ -1,8 +1,8 @@
 {
-  "defaultProvider": "anthropic",
-  "defaultModel": "claude-opus-5-5",
+  "defaultProvider": "openrouter",
+  "defaultModel": "anthropic/claude-opus-5.5",
   "enabledModels": [
-    "anthropic/claude-opus-5-5",
+    "openrouter/anthropic/claude-opus-5.5",
     "openai-codex/gpt-6.2-sol",
     "anthropic/claude-fable-5-2",
     "openai-codex/gpt-6-astra",
@@ -11,7 +11,7 @@
   "defaultThinkingLevel": "xhigh",
   "modelThinkingLevels": {
     "openai-codex/gpt-6-astra": "xhigh",
-    "anthropic/claude-opus-5-5": "high",
+    "openrouter/anthropic/claude-opus-5.5": "high",
     "google/antigravity-gemini-4-neon": "xhigh"
   },
   "defaultTools": [
