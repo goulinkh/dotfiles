@@ -17,8 +17,8 @@ mise use -g go@latest
 mise use -g kubectl@latest
 mise use -g terraform@latest
 mise use -g vault@latest
-mise use -g ubi:ajeetdsouza/zoxide@latest
-mise use -g ubi:lsd-rs/lsd@latest
+mise use -g github:ajeetdsouza/zoxide@latest
+mise use -g github:lsd-rs/lsd@latest
 
 mise exec node@26 -- npm install -g pnpm
 
