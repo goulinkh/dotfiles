@@ -41,3 +41,6 @@ __pycache__/
 !.codex/skills/
 .codex/skills/*
 !.codex/skills/code-review/
+
+# Pi ghost autocomplete writes per-directory typing profiles and logs.
+.pi/ghost-autocomplete/
