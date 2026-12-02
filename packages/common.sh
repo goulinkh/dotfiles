@@ -45,6 +45,14 @@ else
   echo "==> Launchpad CLI already installed"
 fi
 
+# qmd: local markdown search used by the pi-memory extension's memory_search.
+if ! mise exec node@26 -- npm ls --global --depth=0 @tobilu/qmd >/dev/null 2>&1; then
+  echo "==> installing qmd (@tobilu/qmd)"
+  mise exec node@26 -- npm install -g @tobilu/qmd
+else
+  echo "==> qmd already installed"
+fi
+
 # Install Pi, then reconcile the packages declared in its linked settings.
 if ! command -v pi >/dev/null 2>&1; then
   echo "==> installing Pi"
