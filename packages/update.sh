@@ -32,11 +32,28 @@ case "$(uname -s)" in
     ;;
 esac
 
+migrate_mise_ubi_tools() {
+  local repo status=0
+  for repo in ajeetdsouza/zoxide lsd-rs/lsd; do
+    mise config get -g "tools.\"ubi:$repo\"" >/dev/null 2>&1 || continue
+    if mise use -g "github:$repo@latest"; then
+      mise unuse -g --no-prune "ubi:$repo" || status=1
+    else
+      status=1
+    fi
+  done
+  return "$status"
+}
+
 # mise.run installs into ~/.local/bin, which may not be on PATH in a fresh shell.
 export PATH="$HOME/.local/bin:$PATH"
 if command -v mise >/dev/null 2>&1; then
   if [ "$(uname -s)" = "Linux" ]; then
     run_update "Updating mise" mise self-update --yes
+  fi
+  if mise config get -g 'tools."ubi:ajeetdsouza/zoxide"' >/dev/null 2>&1 ||
+     mise config get -g 'tools."ubi:lsd-rs/lsd"' >/dev/null 2>&1; then
+    run_update "Migrating mise tools off removed ubi backend" migrate_mise_ubi_tools
   fi
   run_update "Upgrading mise tools" mise upgrade --yes
   run_update "Updating global Node CLIs" mise exec node@26 -- npm install --global pnpm@latest @github/copilot@latest @goulin/launchpad-cli@latest

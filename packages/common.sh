@@ -19,6 +19,12 @@ mise use -g terraform@latest
 mise use -g vault@latest
 mise use -g github:ajeetdsouza/zoxide@latest
 mise use -g github:lsd-rs/lsd@latest
+# Clean up legacy ubi backend entries left in global config before the backend was removed.
+for repo in ajeetdsouza/zoxide lsd-rs/lsd; do
+  if mise config get -g "tools.\"ubi:$repo\"" >/dev/null 2>&1; then
+    mise unuse -g --no-prune "ubi:$repo"
+  fi
+done
 
 mise exec node@26 -- npm install -g pnpm
 
