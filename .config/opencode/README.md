@@ -6,7 +6,7 @@ by [files.sh](../../files.sh), except `cli.json`, which is merged (see below).
 
 | Path | What it is |
 |---|---|
-| `opencode.jsonc` | Server config: model, providers, plugins, permissions |
+| `opencode.jsonc` | Server config: model, providers, plugins (including memory), permissions |
 | `AGENTS.md` | Links to Pi's instructions |
 | `cli.dotfiles.json` | TUI settings, merged into `cli.json` |
 | `plugins/rich-markdown` | Markdown like pi-rich-markdown: tables, images, Mermaid, icons, badges |
@@ -34,6 +34,16 @@ by [files.sh](../../files.sh), except `cli.json`, which is merged (see below).
   `opencode-claude-auth`.
 
 Changes to `opencode.jsonc` take effect after `opencode service restart`.
+
+## Memory
+
+[opencode-claude-memory](https://github.com/kuitos/opencode-claude-memory)
+gives OpenCode long-term memory in Claude Code's format and folder,
+`~/.claude/projects/<project>/memory/`, so memories written by OpenCode or
+Claude Code are read by both. It adds the `memory_*` tools, recalls relevant
+memories before each turn, extracts new ones after a session goes idle, and
+consolidates them about once a day. These steps are model calls on the default
+model. Pi has no memory system.
 
 ## Rex theme
 

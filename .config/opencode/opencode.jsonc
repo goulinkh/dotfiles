@@ -24,9 +24,15 @@
   // anthropic provider, imported from Claude Code's login
   // (~/.claude/.credentials.json). Caution: Anthropic's terms do not allow
   // subscription tokens in third-party tools.
+  //
+  // opencode-claude-memory: long-term memory in Claude Code's format and
+  // folder (~/.claude/projects/<project>/memory/), so OpenCode and Claude Code
+  // share it. Recall, extraction after each session and periodic
+  // consolidation are model calls; they use the default model above.
   "plugins": [
     "@cortexkit/opencode-antigravity-auth@latest",
-    "opencode-claude-auth@latest"
+    "opencode-claude-auth@latest",
+    "opencode-claude-memory@latest"
   ],
 
   "providers": {
