@@ -51,9 +51,21 @@ class OpenCodeSetupTests(unittest.TestCase):
             "esac\n"
         )
         opencode.chmod(0o755)
+        # The OpenCode installer (curl ... | bash) puts the stub back; FAIL_INSTALL makes it fail.
         curl = self.bin / "curl"
-        curl.write_text(f"#!/bin/sh\necho '{{\"endpoints\": {{\"api\": \"{COPILOT_API}\"}}}}'\n")
+        curl.write_text(
+            "#!/bin/sh\n"
+            'case "$*" in\n'
+            "  *opencode.ai/v2/install*)\n"
+            '    [ -n "$FAIL_INSTALL" ] && exit 22\n'
+            "    printf '%s\\n' 'mkdir -p \"$HOME/.opencode/bin\" && cp \"$OPENCODE_STUB\" \"$HOME/.opencode/bin/opencode\" && chmod +x \"$HOME/.opencode/bin/opencode\"' ;;\n"
+            f"  *) echo '{{\"endpoints\": {{\"api\": \"{COPILOT_API}\"}}}}' ;;\n"
+            "esac\n"
+        )
         curl.chmod(0o755)
+        stub_copy = self.home / "opencode-stub"
+        stub_copy.write_text(opencode.read_text())
+        self.env["OPENCODE_STUB"] = str(stub_copy)
         self.pi_auth = {
             "openrouter": {"type": "api_key", "key": "sk-or-test"},
             "github-copilot": {"type": "oauth", "refresh": "ghu_test", "access": "tid=x", "expires": 1},
@@ -117,10 +129,21 @@ class OpenCodeSetupTests(unittest.TestCase):
         self.assertEqual(theme["rex"], {"dark": "merino-dark", "light": "merino-light"})
         self.assertEqual(theme["base"]["background"]["base"], "transparent")
 
-    def test_skips_machines_without_opencode(self):
+    def test_installs_opencode_where_it_is_missing(self):
         shutil.rmtree(self.home / ".opencode")
         result = self.run_setup()
-        self.assertIn("not installed", result.stdout)
+        self.assertIn("installing it", result.stdout)
+        self.assertTrue((self.home / ".opencode/bin/opencode").exists())
+        self.assertTrue((self.config / "cli.json").exists())
+
+    def test_fails_when_opencode_cannot_be_installed(self):
+        shutil.rmtree(self.home / ".opencode")
+        self.env["FAIL_INSTALL"] = "1"
+        result = subprocess.run(
+            ["bash", str(ROOT / "setup-opencode.sh")], env=self.env, capture_output=True, text=True, check=False
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("could not install OpenCode", result.stderr)
         self.assertFalse((self.config / "cli.json").exists())
 
 

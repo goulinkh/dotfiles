@@ -18,7 +18,7 @@ by [files.sh](../../files.sh), except `cli.json`, which is merged (see below).
 ## Setup
 
 [packages/opencode.sh](../../packages/opencode.sh) installs OpenCode into
-`~/.opencode/bin` and updates it on `dotsync`.
+`~/.opencode/bin`, or updates it, on `install.sh` and `dotsync`.
 [setup-opencode.sh](../../setup-opencode.sh), run by `install.sh` and
 `dotsync`, then:
 

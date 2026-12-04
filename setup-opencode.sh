@@ -15,8 +15,8 @@
 # would sign Pi or OpenCode out. OpenCode gets Claude from Claude Code's login
 # (opencode-claude-auth) and Gemini from its Antigravity plugin instead.
 #
-# Safe to re-run; install.sh and sync.sh call it. Skips machines without
-# OpenCode (packages/opencode.sh installs it).
+# Safe to re-run; install.sh and sync.sh call it. Installs OpenCode first
+# where it's missing (packages/opencode.sh).
 set -euo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -26,8 +26,12 @@ PI_AUTH="${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}/auth.json"
 
 echo "==> OpenCode"
 if [ ! -x "$OPENCODE" ]; then
-  echo "   not installed, skipping — install it with: ./packages/opencode.sh"
-  exit 0
+  echo "   not installed, installing it"
+  bash "$DIR/packages/opencode.sh" || true
+  if [ ! -x "$OPENCODE" ]; then
+    echo "   could not install OpenCode — re-run: ./packages/opencode.sh, then ./setup-opencode.sh" >&2
+    exit 1
+  fi
 fi
 if ! command -v jq >/dev/null 2>&1; then
   echo "   jq is missing — install it, then re-run: ./setup-opencode.sh" >&2

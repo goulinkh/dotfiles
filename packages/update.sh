@@ -89,9 +89,9 @@ if ! bash "$DIR/herdr.sh"; then
   failures=$((failures + 1))
 fi
 
-# OpenCode, where it's installed.
-if ! bash "$DIR/opencode.sh" --update; then
-  echo "   failed: packages/opencode.sh --update" >&2
+# OpenCode: installed where missing, otherwise updated.
+if ! bash "$DIR/opencode.sh"; then
+  echo "   failed: packages/opencode.sh" >&2
   failures=$((failures + 1))
 fi
 
