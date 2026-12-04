@@ -76,6 +76,7 @@ Plugin options in `cli.json`, or environment variables:
 |---|---|---|
 | `dark` | `OPENCODE_REX_THEME_DARK` | Rex's `darkThemeId`, else `merino-dark` |
 | `light` | `OPENCODE_REX_THEME_LIGHT` | Rex's `lightThemeId`, else `merino-light` |
+| `inheritBackground` | `OPENCODE_REX_THEME_INHERIT_BACKGROUND` | `true`; clears the active theme's default background so OpenCode inherits the terminal's |
 
 Each takes a Rex theme ID or a path to a Rex theme `.json` file. To refresh
 `rex-themes.json` after a Rex update, re-extract the built-in theme list from
