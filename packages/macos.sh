@@ -20,6 +20,9 @@ bash "$DIR/common.sh"
 # Herdr app and herdr-core.
 bash "$DIR/herdr.sh"
 
+# OpenCode v2, configured by setup-opencode.sh.
+bash "$DIR/opencode.sh"
+
 # terminal-browser and its agent skills.
 bash "$DIR/terminal-browser.sh"
 

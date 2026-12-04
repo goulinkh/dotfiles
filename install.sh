@@ -61,6 +61,9 @@ bash "$DIR/setup-terminals.sh" || echo "   terminal font setup failed — re-run
 # Pi memory vault: clone, pi-memory folder link, background sync timer.
 bash "$DIR/setup-pi-memory.sh" || echo "   pi memory vault setup failed — re-run: ./setup-pi-memory.sh" >&2
 
+# OpenCode: TUI settings, Rex theme, and credentials copied from Pi.
+bash "$DIR/setup-opencode.sh" || echo "   opencode setup failed — re-run: ./setup-opencode.sh" >&2
+
 # Make zsh the login shell if it isn't.
 ZSH_BIN="$(command -v zsh || true)"
 if [ -n "$ZSH_BIN" ] && [ "${SHELL:-}" != "$ZSH_BIN" ]; then

@@ -26,7 +26,8 @@ Edit the configuration files directly; they are the source of truth for
 settings, plugins, and defaults. [files.sh](files.sh) controls which paths are
 linked, and [packages/](packages/) contains package installation and update
 logic. Keep tool inventories and configuration details in those files rather
-than duplicating them here.
+than duplicating them here. OpenCode's setup is described in
+[.config/opencode/README.md](.config/opencode/README.md).
 
 ## Local settings
 

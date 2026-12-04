@@ -48,5 +48,8 @@ bash "$DIR/rex.sh"
 # herdr-core (hc), so Herdr on other machines can run terminals here.
 bash "$DIR/herdr.sh"
 
+# OpenCode v2, configured by setup-opencode.sh.
+bash "$DIR/opencode.sh"
+
 # terminal-browser and its agent skills.
 bash "$DIR/terminal-browser.sh"
