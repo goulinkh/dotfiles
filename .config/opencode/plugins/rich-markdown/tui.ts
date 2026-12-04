@@ -1,6 +1,7 @@
 // OpenCode TUI plugin: Markdown the way pi-rich-markdown draws it in pi.
 //
 // - Tables are borderless: whitespace between columns, a rule under the header.
+// - Lists use depth bullets, outline numerals, and colored task checkboxes.
 // - ```mermaid blocks are images, rendered by pi-rich-markdown's pipeline.
 // - Paragraphs made only of `![alt](src)` images show the images.
 // - Shortcodes draw Nerd Font and Font Awesome icons, and coloured badges.
@@ -16,6 +17,7 @@ import type { RGBA } from "@opentui/core"
 import type { Protocol } from "./lib/fit.ts"
 import { installImages } from "./lib/images.ts"
 import { badgeColor, contrastText, installInline, refreshInline, type Lookup, type Tone } from "./lib/inline.ts"
+import { installLists } from "./lib/lists.ts"
 import { createMermaidRenderer, hasPipeline, type DiagramColors } from "./lib/mermaid.ts"
 import { installTables } from "./lib/tables.ts"
 
@@ -80,6 +82,15 @@ export default Plugin.define({
         gap: number(options.tableGap, "TABLE_GAP", 3),
         rule: flag(options.tableRule, "TABLE_RULE"),
         ruleColor: () => context.theme.border.base,
+      }))
+    }
+
+    if (flag(options.lists, "LISTS")) {
+      cleanups.push(installLists({
+        enumerationColor: () => context.theme.markdown.listEnumeration,
+        punctuationColor: () => context.theme.text.muted,
+        checkedColor: () => context.theme.text.feedback.success.base,
+        uncheckedColor: () => context.theme.text.muted,
       }))
     }
 

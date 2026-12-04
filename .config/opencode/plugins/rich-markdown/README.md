@@ -3,6 +3,7 @@
 Draws Markdown in OpenCode's terminal UI the way pi-rich-markdown draws it in pi:
 
 - **Tables** have no borders. Columns are separated by spaces, and a thin rule sits under the header. Copying more than one cell gives the Markdown source of the selected rows under the table's header; a selection inside one cell or down one column copies plain text.
+- **Lists** use depth-aware bullets (`•`, `◦`, `▪`, `▫`), outline numerals (`1.`, `a.`, `i.`) in the theme's enumeration colour, and coloured task markers (`✔`, `☐`) without a redundant dash, dimming completed task text.
 - **```mermaid blocks** become images, rendered by pi-rich-markdown's own pipeline (beautiful-mermaid, then resvg) in a worker thread. The code shows until the image is ready, and stays if the diagram fails to render.
 - **A paragraph made only of `![alt](src)` images** shows the images. `src` may be an absolute path, a `~/` path, a path relative to the session directory, or a `file:`, `http(s):` or `data:` URL. The alt text stays if an image fails to load.
 - **Icons**: `:nf-<set>-<name>:` draws a Nerd Font icon by its cheat-sheet name, and `:fa-<name>:` is short for a Font Awesome one (hyphens or underscores). Status icons such as a check or a warning take the theme's success, warning or error colour. The glyph names, the font check and the icon style (`PI_RICH_MARKDOWN_ICON_STYLE`) come from pi-rich-markdown, so icons look the same as in pi. Unknown names stay as text.
@@ -30,6 +31,7 @@ OpenCode only lets plugins replace code blocks. Mermaid uses that official hook,
 | `TextTableRenderable.resolveSelectionResolution` | Whole rows when a drag starts outside the table |
 | `TextTableRenderable.computeRowHeights` | Keeps the rule one row high |
 | `rendersCustom`, `resolve` | Shows image-only paragraphs as images |
+| `updateList`, `styleText` | Friendly bullets, outline numerals, and task markers |
 | `engineOptions`, `inlineHook`, `inlineHookFilter` getters | Composes the icon and badge hook with OpenCode's |
 
 If an OpenCode update renames one of these methods, that patch is skipped. A deeper change inside OpenTUI could still break a feature, so check tables and images after upgrading. The patches were written against OpenCode 2.4.4 (OpenTUI 0.9.12).
@@ -43,6 +45,7 @@ Set options in `~/.config/opencode/cli.json` (a plugin entry with options), or w
 | `tables` | `TABLES` | `true` |
 | `tableRule` | `TABLE_RULE` | `true` |
 | `tableGap` | `TABLE_GAP` | `3` |
+| `lists` | `LISTS` | `true` |
 | `images` | `IMAGES` | `true` |
 | `imageRows` | `IMAGE_ROWS` | `24` |
 | `mermaid` | `MERMAID` | `true` |
