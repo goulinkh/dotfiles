@@ -41,7 +41,7 @@
     "npm:pi-memory@0.4.2",
     "npm:pi-subagents@0.90.0"
   ],
-  "lastChangelogVersion": "1.7.0",
+  "lastChangelogVersion": "1.8.0",
   "pi-usage": {
     "usageMode": "used",
     "usagePlacement": "inlineFooter",
@@ -51,7 +51,8 @@
   },
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-ghost-autocomplete@0.23.2\",\"scope\":\"user\"}": "0.23.2",
-    "{\"source\":\"npm:pi-memory@0.4.2\",\"scope\":\"user\"}": "0.4.2"
+    "{\"source\":\"npm:pi-memory@0.4.2\",\"scope\":\"user\"}": "0.4.2",
+    "{\"source\":\"npm:pi-subagents@0.90.0\",\"scope\":\"user\"}": "0.90.0"
   },
   "markdown": {
     "mermaid": "off"
