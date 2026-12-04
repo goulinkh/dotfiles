@@ -26,7 +26,7 @@
   "//": "Keep @cortexkit/pi-antigravity-auth unpinned (no @version) so pi update --extensions installs the newest release; exact npm versions are never checked for updates.",
   "packages": [
     "npm:pi-notify@1.4.0",
-    "git:github.com/goulinkh/pi-usage@b745e9206ba44c95825db7d1c8ee5bd54c7d26c7",
+    "git:github.com/goulinkh/pi-usage",
     "npm:better-claude-code-ui@0.1.9",
     "~/.config/pi/compact-status-line",
     "git:github.com/goulinkh/pi-rich-markdown@264eb1ffba4934b685f2a956438151791cc04d3a",
