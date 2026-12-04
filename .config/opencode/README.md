@@ -13,7 +13,7 @@ by [files.sh](../../files.sh), except `cli.json`, which is merged (see below).
 | `plugins/rex-theme` | The `rex` theme, built from Rex's terminal colours |
 | `plugins/claude-prompt` | A prompt styled like Claude Code's, and no padding around sessions |
 | `plugins/memory-sync` | Syncs the Claude memory vault when OpenCode starts and exits |
-| `plugins/usage-status` | Account usage for the selected model beside the prompt, like pi-usage |
+| `plugins/usage-status` | Account usage for the selected model beside the prompt |
 | `skills/commit-changes` | OpenCode-only skill; shared skills come from `~/.agents/skills` |
 
 ## Setup
@@ -124,4 +124,4 @@ refreshes when the model changes and after each turn.
 | Option | Env var | Default |
 |---|---|---|
 | `mode` | `OPENCODE_USAGE_STATUS_MODE` | Pi's `usageMode`; `used` or `left` |
-| `piUsage` | `OPENCODE_USAGE_STATUS_PI_USAGE` | Pi's install of pi-usage; or a checkout |
+| `source` | `OPENCODE_USAGE_STATUS_SOURCE` | Pi's install of pi-usage; or a checkout |

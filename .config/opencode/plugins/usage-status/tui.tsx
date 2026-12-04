@@ -15,12 +15,12 @@
 //
 // Options (cli.json plugin options, or environment variables):
 //   mode     OPENCODE_USAGE_STATUS_MODE      "used" or "left"; default pi's usageMode
-//   piUsage  OPENCODE_USAGE_STATUS_PI_USAGE  pi-usage checkout to load, default pi's
+//   source   OPENCODE_USAGE_STATUS_SOURCE    pi-usage checkout to load, default pi's
 //                                            install in ~/.pi/agent/git
 
 import { Plugin } from "@opencode/plugin/tui"
 import { createEffect, createRoot, createSignal, For, on, Show } from "solid-js"
-import { findPiUsage, loadPiUsage, usageStatus, type Credential, type StatusPart } from "./lib/usage.ts"
+import { findUsageLibrary, loadUsageLibrary, usageStatus, type Credential, type StatusPart } from "./lib/usage.ts"
 
 const turnEnds = ["session.execution.succeeded", "session.execution.interrupted", "session.execution.failed"]
 
@@ -31,10 +31,10 @@ export default Plugin.define({
       const value = process.env[`OPENCODE_USAGE_STATUS_${name.replace(/[A-Z]/g, "_$&").toUpperCase()}`] ?? context.options[name]
       return typeof value === "string" && value ? value : undefined
     }
-    const entry = findPiUsage(option("piUsage"))
+    const entry = findUsageLibrary(option("source"))
     if (!entry) return
     const mode = option("mode")
-    const piUsage = loadPiUsage(entry)
+    const library = loadUsageLibrary(entry)
     const [status, setStatus] = createSignal<StatusPart[]>()
     let generation = 0
     let disposed = false
@@ -54,7 +54,7 @@ export default Plugin.define({
       const model = context.ui.model.current()
       if (!model) return setStatus(undefined)
       try {
-        const parts = await usageStatus(await piUsage, model, await credentials(), mode === "left" || mode === "used" ? mode : undefined)
+        const parts = await usageStatus(await library, model, await credentials(), mode === "left" || mode === "used" ? mode : undefined)
         // A newer refresh, from a model switch or a later turn, wins.
         if (id === generation && !disposed) setStatus(parts)
       } catch {

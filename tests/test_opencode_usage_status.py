@@ -31,10 +31,10 @@ export function unavailableStatusParts() { return [{ text: "unavailable", color:
 """
 
 RUN = """
-import { findPiUsage, loadPiUsage, usageStatus } from %s
+import { findUsageLibrary, loadUsageLibrary, usageStatus } from %s
 const [dir, providerID, credentials, mode] = process.argv.slice(2)
-const entry = findPiUsage(dir)
-const parts = await usageStatus(await loadPiUsage(entry), { providerID, modelID: "m" }, JSON.parse(credentials), mode || undefined)
+const entry = findUsageLibrary(dir)
+const parts = await usageStatus(await loadUsageLibrary(entry), { providerID, modelID: "m" }, JSON.parse(credentials), mode || undefined)
 console.log(JSON.stringify(parts === undefined ? null : parts[0].text.startsWith("{") ? JSON.parse(parts[0].text) : parts[0].text))
 """
 
@@ -47,16 +47,16 @@ class UsageStatusTests(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp)
-        self.pi_usage = self.tmp / "pi-usage"
-        (self.pi_usage / "src/usage").mkdir(parents=True)
-        (self.pi_usage / "src/usage/standalone.ts").write_text(STUB)
+        self.library = self.tmp / "pi-usage"
+        (self.library / "src/usage").mkdir(parents=True)
+        (self.library / "src/usage/standalone.ts").write_text(STUB)
         self.script = self.tmp / "run.ts"
         self.script.write_text(RUN % json.dumps(str(LIB)))
         self.env = {**os.environ, "STUB_PI_KEY": "sk-or-pi", "PI_CODING_AGENT_DIR": str(self.tmp / "agent")}
 
-    def status(self, provider, credentials=(), mode="", pi_usage=None, env=None):
+    def status(self, provider, credentials=(), mode="", source=None, env=None):
         out = subprocess.run(
-            ["bun", str(self.script), str(self.pi_usage if pi_usage is None else pi_usage), provider, json.dumps(list(credentials)), mode],
+            ["bun", str(self.script), str(self.library if source is None else source), provider, json.dumps(list(credentials)), mode],
             env={**self.env, **(env or {})}, capture_output=True, text=True, check=True,
         )
         return json.loads(out.stdout)
@@ -90,10 +90,10 @@ class UsageStatusTests(unittest.TestCase):
         self.assertIsNone(self.status("missing"))
         self.assertEqual(self.status("broken"), "unavailable")
 
-    def test_finds_pi_usage_in_pis_install(self):
+    def test_finds_the_library_in_pis_install(self):
         install = self.tmp / "agent/git/github.com/goulinkh/pi-usage"
-        shutil.copytree(self.pi_usage, install)
-        self.assertEqual(self.status("anthropic", pi_usage="")["model"]["provider"], "anthropic")
+        shutil.copytree(self.library, install)
+        self.assertEqual(self.status("anthropic", source="")["model"]["provider"], "anthropic")
 
 
 if __name__ == "__main__":

@@ -14,7 +14,7 @@ export type StatusColor = "muted" | "warning" | "error"
 export type StatusPart = { text: string; color?: StatusColor }
 
 type Snapshot = object
-type PiUsage = {
+type UsageLibrary = {
   MissingAuthError: new (...args: never[]) => Error
   getUsage: (
     model: { provider: string; id: string },
@@ -32,15 +32,15 @@ export type Credential = { integrationID: string; active?: boolean; value?: { ty
 
 const agentDir = () => process.env.PI_CODING_AGENT_DIR || join(homedir(), ".pi", "agent")
 
-/** pi-usage's standalone entry: `dir` if given, else pi's install of the package. */
-export function findPiUsage(dir?: string): string | undefined {
+/** The usage library's entry: pi-usage's standalone.ts in `dir` if given, else in pi's install. */
+export function findUsageLibrary(dir?: string): string | undefined {
   const root = dir || join(agentDir(), "git", "github.com", "goulinkh", "pi-usage")
   const entry = join(root, "src", "usage", "standalone.ts")
   return existsSync(entry) ? entry : undefined
 }
 
-export async function loadPiUsage(entry: string): Promise<PiUsage> {
-  return import(pathToFileURL(entry).href) as Promise<PiUsage>
+export async function loadUsageLibrary(entry: string): Promise<UsageLibrary> {
+  return import(pathToFileURL(entry).href) as Promise<UsageLibrary>
 }
 
 // OpenCode's login for a provider, if it has an active one.
@@ -55,7 +55,7 @@ const login = (credentials: Credential[], provider: string) =>
  * OpenRouter key is the one OpenCode sends, else pi's literal key or OPENROUTER_API_KEY.
  */
 export async function usageStatus(
-  piUsage: PiUsage,
+  library: UsageLibrary,
   model: { providerID: string; modelID: string },
   credentials: Credential[],
   mode?: "left" | "used",
@@ -65,15 +65,15 @@ export async function usageStatus(
   const resolveApiKey = async (id: string) => {
     const key = login(credentials, id)?.value
     if (key?.type === "key" && typeof key.key === "string" && key.key.trim() && !key.key.startsWith("!")) return key.key.trim()
-    return piUsage.loadApiKey(id)
+    return library.loadApiKey(id)
   }
-  const preferences = await piUsage.loadUsagePreferences()
+  const preferences = await library.loadUsagePreferences()
   try {
-    const usage = await piUsage.getUsage({ provider, id: model.modelID }, preferences.modelProviders, resolveApiKey)
-    return usage ? piUsage.formatStatusParts(usage, mode ?? preferences.usageMode) : undefined
+    const usage = await library.getUsage({ provider, id: model.modelID }, preferences.modelProviders, resolveApiKey)
+    return usage ? library.formatStatusParts(usage, mode ?? preferences.usageMode) : undefined
   } catch (error) {
     // No login for a supported provider hides the status, as in pi.
-    if (error instanceof piUsage.MissingAuthError) return undefined
-    return piUsage.unavailableStatusParts()
+    if (error instanceof library.MissingAuthError) return undefined
+    return library.unavailableStatusParts()
   }
 }
