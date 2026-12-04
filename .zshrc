@@ -58,13 +58,6 @@ export PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
 # Pi: always send OSC 7501 program status (Herdr agent state) instead of
 # probing the terminal first. Terminals without 7501 ignore the sequence.
 export PI_PROGRAM_STATUS=1
-# Pi Ghost autocomplete: route completions through Pi's own registry (no
-# Inception/Mercury key), on the main OpenRouter provider with a fast model.
-export PI_GHOST_PROVIDER=pi
-export PI_GHOST_MODEL=openrouter/google/gemini-4-hydrogen
-# Hydrogen's reasoning can't be disabled on OpenRouter; the default 64-token
-# budget is spent on reasoning and every ghost comes back empty.
-export PI_GHOST_MAX_TOKENS=512
 
 # --- macOS-specific env ---
 if [[ $OSTYPE == darwin* ]]; then

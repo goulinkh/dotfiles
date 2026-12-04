@@ -1,18 +1,5 @@
 NEVER create commits or push commits to a remote (including through CLI wrappers) unless explicitly requested by the user. Always follow user requests for commits and pushes.
 
-## Selective automatic memory
-
-Keep memory automatic but exceptional: the normal outcome of a task is no memory write. Do not treat the end of substantive work as a reason to write. Exit summaries are deliberately disabled; the agent writes qualifying insights without asking for routine approval.
-
-- Save to long-term memory (`memory_write`, target `long_term`) only a consequential decision with explicit rationale, an enduring constraint or preference explicitly stated by the user, or a non-obvious gotcha that took real investigation and will prevent a repeat mistake. When the user asks to remember something, write it.
-- Every entry must be new, useful beyond this task, and backed by something concrete (the user's own words, a commit, a reproduced failure). Exclude implementation summaries, configuration values, paths, command recipes, routine fixes, task outcomes, speculation, and facts cheaply recoverable from code or existing documentation. A one-off request is not automatically a lasting preference.
-- Write at most two entries per task; zero is preferred to marginal knowledge. Before writing, search memory (`memory_search`) and update or replace an existing entry rather than adding a near-duplicate.
-- Memory is shared by every project. Start each entry with a kind tag (`#decision`, `#preference`, `#gotcha`) and, for project knowledge, a `#<project>` tag named after the repository. Untagged entries apply everywhere, so reserve them for explicitly cross-project preferences or constraints; if the scope is unclear, do not write.
-- Use the daily log only for in-progress context a later session genuinely needs to resume work, and the scratchpad only for follow-ups the user wants tracked. Neither is a task journal.
-- Keep memory bookkeeping out of conversational prose: no write announcements, summaries, or approval questions. Never delay a user decision for optional memory work.
-- Consult memory when it could change the answer; do not inject unrelated context.
-- After a user-requested reset, do not refill memory from old conversation history or from the reset itself. Start writing again with subsequent work.
-
 ## Code review findings
 
 Explain every finding in concise, plain language for a developer unfamiliar with the component. Briefly define essential component-specific terms, use a concrete example (the reproduction scenario can serve as the example), and clearly distinguish intended behavior, observed behavior, and practical impact. Explain who or what is affected and why it matters; avoid unexplained jargon and unsupported impact claims.

@@ -55,7 +55,6 @@ FILES=(
   .pi/agent/extensions/fast-mode.json
   .pi/agent/extensions/openrouter-vertex.ts
   .pi/agent/extensions/rex-session.ts
-  .pi/agent/extensions/memory-vault
   .pi/agent/extensions/subagent
   # pi-review and the Claude /review skill read REVIEW_GUIDELINES.md beside
   # the nearest .pi (or .claude) directory, which is ~ for most projects.

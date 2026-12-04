@@ -86,8 +86,8 @@ bash "$DIR/setup-vscode.sh" || echo "   vscode linking failed — re-run: ./setu
 # Ghostty, iTerm2, Rex, and GNOME Terminal fonts.
 bash "$DIR/setup-terminals.sh" || echo "   terminal font setup failed — re-run: ./setup-terminals.sh" >&2
 
-# Pi memory vault: clone, pi-memory folder link, background sync timer.
-bash "$DIR/setup-pi-memory.sh" || echo "   pi memory vault setup failed — re-run: ./setup-pi-memory.sh" >&2
+# Remove Pi's dropped memory systems and ghost autocomplete from this machine.
+bash "$DIR/cleanup-pi-legacy.sh" || echo "   pi legacy cleanup failed — re-run: ./cleanup-pi-legacy.sh" >&2
 
 # OpenCode: TUI settings, Rex theme, and credentials copied from Pi.
 bash "$DIR/setup-opencode.sh" || echo "   opencode setup failed — re-run: ./setup-opencode.sh" >&2

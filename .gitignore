@@ -24,7 +24,6 @@
 !.pi/agent/extensions/fast-mode.json
 !.pi/agent/extensions/openrouter-vertex.ts
 !.pi/agent/extensions/rex-session.ts
-!.pi/agent/extensions/memory-vault/
 !.pi/agent/extensions/subagent/
 
 # Herdr writes editor type files into each mod folder.
@@ -42,6 +41,3 @@ __pycache__/
 !.codex/skills/
 .codex/skills/*
 !.codex/skills/code-review/
-
-# Pi ghost autocomplete writes per-directory typing profiles and logs.
-.pi/ghost-autocomplete/
