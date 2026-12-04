@@ -46,7 +46,7 @@ path=(
   "$HOME/.bun/bin"
   "${KREW_ROOT:-$HOME/.krew}/bin"
   "/Users/goulin/Library/pnpm"
-  "/Users/goulin/.opencode/bin"
+  "$HOME/.opencode/bin"
   $path
 )
 export PNPM_HOME="/Users/goulin/Library/pnpm"

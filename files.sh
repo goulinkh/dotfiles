@@ -64,6 +64,12 @@ FILES=(
   .config/vale-general/styles/Prose/LongSentence.yml
   .config/git/ignore
   .config/pi/compact-status-line
+  .config/opencode/opencode.jsonc
+  .config/opencode/AGENTS.md
+  .config/opencode/plugins/rich-markdown
+  .config/opencode/plugins/rex-theme
+  .config/opencode/plugins/claude-prompt
+  .config/opencode/skills/commit-changes
   .config/zed/settings.json
   .config/zed/keymap.json
   .config/zed/AGENTS.md

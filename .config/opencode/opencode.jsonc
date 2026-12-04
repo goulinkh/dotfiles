@@ -1,0 +1,56 @@
+{
+  // OpenCode v2 global config (native v2 shape). Pi is the main agent; this
+  // config mirrors its defaults so OpenCode behaves the same way when used.
+  // Instructions: AGENTS.md beside this file links to pi's APPEND_SYSTEM.md.
+  // Skills: ~/.agents/skills is discovered automatically (shared with pi).
+  "$schema": "https://opencode.ai/config.json",
+
+  // Same default model as pi (settings.json: openrouter + claude-opus-5.5).
+  "model": "openrouter/anthropic/claude-opus-5.5",
+
+  "update": "notify",
+
+  // Tells the model what the rich-markdown TUI plugin draws: Mermaid
+  // diagrams, images, icon shortcodes and badges (pi gets the same section
+  // from pi-rich-markdown).
+  "instructions": ["~/.config/opencode/plugins/rich-markdown/RENDERING.md"],
+
+  // Antigravity login (Google OAuth account pool), same project as pi's
+  // @cortexkit/pi-antigravity-auth. Unpinned so the host keeps it updated.
+  // Caution: Antigravity's terms (since 2026-12-01) forbid this use and it
+  // can get Antigravity access suspended.
+  //
+  // opencode-claude-auth: Claude Pro/Max subscription on the built-in
+  // anthropic provider, imported from Claude Code's login
+  // (~/.claude/.credentials.json). Caution: Anthropic's terms do not allow
+  // subscription tokens in third-party tools.
+  "plugins": [
+    "@cortexkit/opencode-antigravity-auth@latest",
+    "opencode-claude-auth@latest"
+  ],
+
+  "providers": {
+    // OpenCode 2.4 defaults Google to the Interactions API, but the Antigravity
+    // plugin (3.2.10) only serves :generateContent requests and refuses others
+    // ("isn't a model reply that Antigravity can serve"). Changing a
+    // provider package needs `opencode service restart` to take effect.
+    "google": { "package": "@opencode/ai/providers/google" }
+  },
+
+  // Ordered rules: later, more specific rules win over earlier ones.
+  "permissions": [
+    { "action": "edit", "resource": "*", "effect": "allow" },
+    { "action": "shell", "resource": "*", "effect": "allow" },
+    { "action": "webfetch", "resource": "*", "effect": "allow" },
+    // v2 allows paths outside the project by default; keep v1's "ask".
+    { "action": "external_directory", "resource": "*", "effect": "ask" },
+    { "action": "external_directory", "resource": "/tmp", "effect": "allow" },
+    { "action": "external_directory", "resource": "/tmp/*", "effect": "allow" }
+  ],
+
+  "experimental": {
+    "todo": true,
+    // Code Mode scripts may start subagents (agent()) and model calls (llm()).
+    "codemode_agents": true
+  }
+}

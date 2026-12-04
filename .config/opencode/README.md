@@ -1,0 +1,78 @@
+# OpenCode
+
+OpenCode v2 set up to match Pi, which stays the main agent: same model,
+instructions and skills. Everything here is linked into `~/.config/opencode`
+by [files.sh](../../files.sh), except `cli.json`, which is merged (see below).
+
+| Path | What it is |
+|---|---|
+| `opencode.jsonc` | Server config: model, providers, plugins, permissions |
+| `AGENTS.md` | Links to Pi's instructions |
+| `cli.dotfiles.json` | TUI settings, merged into `cli.json` |
+| `plugins/rich-markdown` | Markdown like pi-rich-markdown: tables, images, Mermaid, icons, badges |
+| `plugins/rex-theme` | The `rex` theme, built from Rex's terminal colours |
+| `plugins/claude-prompt` | A prompt styled like Claude Code's, and no padding around sessions |
+| `skills/commit-changes` | OpenCode-only skill; shared skills come from `~/.agents/skills` |
+
+## Setup
+
+[packages/opencode.sh](../../packages/opencode.sh) installs OpenCode into
+`~/.opencode/bin` and updates it on `dotsync`.
+[setup-opencode.sh](../../setup-opencode.sh), run by `install.sh` and
+`dotsync`, then:
+
+- merges `cli.dotfiles.json` into `cli.json`. OpenCode rewrites `cli.json`
+  whenever a setting changes in the TUI, which would replace a symlink. Keys in
+  `cli.dotfiles.json` win; settings made in the TUI under other keys are kept.
+- writes `themes/rex.json`, so the theme exists before OpenCode first starts.
+- copies Pi's OpenRouter key and GitHub Copilot login from
+  `~/.pi/agent/auth.json`, unless OpenCode has its own login for that
+  integration. Pi's Anthropic, OpenAI Codex and Google logins aren't shared:
+  their refresh tokens rotate or belong to another OAuth client, so sharing
+  them would sign one of the two agents out. Log in to those inside OpenCode
+  (`opencode auth login`); Claude comes from Claude Code's login through
+  `opencode-claude-auth`.
+
+Changes to `opencode.jsonc` take effect after `opencode service restart`.
+
+## Rex theme
+
+Rex can't tell programs its colours (its server answers palette queries with
+its own defaults), so the `rex-theme` plugin reads the dark and light theme
+IDs from Rex's settings (`~/.config/rex-community/settings.ini` on Linux) and
+looks them up in Rex's built-in themes (`rex-themes.json`, extracted from the
+Rex client) or its custom themes. It rewrites `themes/rex.json` when Rex's
+settings change and makes OpenCode reload it. OpenCode follows the terminal's
+dark or light mode, as Rex does. The background stays transparent, so
+OpenCode draws on Rex's own background.
+
+Plugin options in `cli.json`, or environment variables:
+
+| Option | Env var | Default |
+|---|---|---|
+| `dark` | `OPENCODE_REX_THEME_DARK` | Rex's `darkThemeId`, else `merino-dark` |
+| `light` | `OPENCODE_REX_THEME_LIGHT` | Rex's `lightThemeId`, else `merino-light` |
+
+Each takes a Rex theme ID or a path to a Rex theme `.json` file. To refresh
+`rex-themes.json` after a Rex update, re-extract the built-in theme list from
+the `rex-community` binary.
+
+## Claude Code prompt
+
+The `claude-prompt` plugin replaces the prompt's side bar and shaded panel with
+a rule above and below the input and a `❯` sign before it. The agent and model
+line moves under the lower rule. OpenCode has no API for restyling the prompt,
+so the plugin finds the prompt's boxes when OpenCode builds them and overrides
+their border, background and padding. A change to OpenCode's prompt layout
+makes the plugin leave the prompt alone rather than break it.
+
+It also removes the padding OpenCode keeps around a session: two columns on
+each side, a row at the bottom, and a row above the prompt reserved for
+"Jump to latest ↓", which now only takes space while it shows. Session tabs
+are off (`tabs.mode` in `cli.dotfiles.json`).
+
+| Option | Env var | Default |
+|---|---|---|
+| `symbol` | `OPENCODE_CLAUDE_PROMPT_SYMBOL` | `❯` |
+| `rule` | `OPENCODE_CLAUDE_PROMPT_RULE` | `border`; also `muted`, `agent`, or `#hex` |
+| `compact` | `OPENCODE_CLAUDE_PROMPT_COMPACT` | `true`; `false` keeps OpenCode's session padding |
