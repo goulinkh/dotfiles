@@ -69,6 +69,7 @@ FILES=(
   .config/opencode/plugins/rex-theme
   .config/opencode/plugins/claude-prompt
   .config/opencode/plugins/memory-sync
+  .config/opencode/plugins/usage-status
   .config/opencode/skills/commit-changes
   .config/zed/settings.json
   .config/zed/keymap.json

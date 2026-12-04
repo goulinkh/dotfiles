@@ -13,6 +13,7 @@ by [files.sh](../../files.sh), except `cli.json`, which is merged (see below).
 | `plugins/rex-theme` | The `rex` theme, built from Rex's terminal colours |
 | `plugins/claude-prompt` | A prompt styled like Claude Code's, and no padding around sessions |
 | `plugins/memory-sync` | Syncs the Claude memory vault when OpenCode starts and exits |
+| `plugins/usage-status` | Account usage for the selected model beside the prompt, like pi-usage |
 | `skills/commit-changes` | OpenCode-only skill; shared skills come from `~/.agents/skills` |
 
 ## Setup
@@ -99,3 +100,28 @@ are off (`tabs.mode` in `cli.dotfiles.json`).
 | `symbol` | `OPENCODE_CLAUDE_PROMPT_SYMBOL` | `❯` |
 | `rule` | `OPENCODE_CLAUDE_PROMPT_RULE` | `border`; also `muted`, `agent`, or `#hex` |
 | `compact` | `OPENCODE_CLAUDE_PROMPT_COMPACT` | `true`; `false` keeps OpenCode's session padding |
+
+## Usage status
+
+The `usage-status` plugin shows the selected model's account usage under the
+prompt, as [pi-usage](https://github.com/goulinkh/pi-usage) does in Pi's footer:
+Codex and Claude rate-limit windows, the Copilot premium quota, Antigravity
+quota pools, and, for OpenRouter, the dollars the key has spent against its own
+spending limit (`$14.25/$450`). It loads pi-usage from Pi's install
+(`~/.pi/agent/git/github.com/goulinkh/pi-usage`) instead of copying it, so it
+uses Pi's `pi-usage` settings (`usageMode`, `modelProviders`) and shares Pi's
+usage cache: Pi and OpenCode send one request per account between them. It
+shows nothing until Pi has installed a pi-usage version with
+`src/usage/standalone.ts`.
+
+Subscription quotas come from Pi's logins, read-only. Usage belongs to the
+account, so it matches OpenCode's as long as both are logged in to the same
+account. OpenCode's `openai` provider counts as Codex when OpenCode logged in
+with ChatGPT. The OpenRouter key is the one OpenCode sends, else Pi's key or
+`OPENROUTER_API_KEY`; a key OpenRouter rejects shows `unavailable`. The status
+refreshes when the model changes and after each turn.
+
+| Option | Env var | Default |
+|---|---|---|
+| `mode` | `OPENCODE_USAGE_STATUS_MODE` | Pi's `usageMode`; `used` or `left` |
+| `piUsage` | `OPENCODE_USAGE_STATUS_PI_USAGE` | Pi's install of pi-usage; or a checkout |
