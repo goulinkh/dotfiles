@@ -1,0 +1,3 @@
+# Memory files are Markdown that agents edit line by line: when two machines change the
+# same file, keep both sides' lines instead of stopping the sync on a conflict.
+projects/**/*.md merge=union

@@ -17,6 +17,26 @@
             "timeout": 5
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'bash \"$HOME/.claude/memory-vault/vault-sync.sh\" kick >/dev/null 2>&1 || true'",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'bash \"$HOME/.claude/memory-vault/vault-sync.sh\" kick >/dev/null 2>&1 || true'",
+            "timeout": 10
+          }
+        ]
       }
     ]
   },

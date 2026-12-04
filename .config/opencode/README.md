@@ -12,6 +12,7 @@ by [files.sh](../../files.sh), except `cli.json`, which is merged (see below).
 | `plugins/rich-markdown` | Markdown like pi-rich-markdown: tables, images, Mermaid, icons, badges |
 | `plugins/rex-theme` | The `rex` theme, built from Rex's terminal colours |
 | `plugins/claude-prompt` | A prompt styled like Claude Code's, and no padding around sessions |
+| `plugins/memory-sync` | Syncs the Claude memory vault when OpenCode starts and exits |
 | `skills/commit-changes` | OpenCode-only skill; shared skills come from `~/.agents/skills` |
 
 ## Setup
@@ -44,6 +45,18 @@ Claude Code are read by both. It adds the `memory_*` tools, recalls relevant
 memories before each turn, extracts new ones after a session goes idle, and
 consolidates them about once a day. These steps are model calls on the default
 model. Pi has no memory system.
+
+The memory follows you across machines through a private git repository,
+`goulinkh/claude-memory-vault`, cloned to `~/claude-memory-vault`.
+[setup-claude-memory.sh](../../setup-claude-memory.sh) makes every
+`~/.claude/projects/*/memory` folder a symlink into it and installs a
+15-minute sync timer. A git project is stored under its remote
+(`git@github.com:me/x.git` is `projects/git-github.com-me-x`), so every checkout
+of it shares one memory wherever it is; other folders are stored by their path
+under the home folder (`~/Notes` is `projects/home-Notes`). The
+`memory-sync` plugin and Claude Code's session hooks also sync when a session
+starts and ends. The script, `~/.claude/memory-vault/vault-sync.sh`, explains
+the details; `vault-sync.sh status` shows the last result.
 
 ## Rex theme
 

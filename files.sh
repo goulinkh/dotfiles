@@ -68,6 +68,7 @@ FILES=(
   .config/opencode/plugins/rich-markdown
   .config/opencode/plugins/rex-theme
   .config/opencode/plugins/claude-prompt
+  .config/opencode/plugins/memory-sync
   .config/opencode/skills/commit-changes
   .config/zed/settings.json
   .config/zed/keymap.json
@@ -95,4 +96,5 @@ FILES=(
   .claude/skills/review
   .claude/CLAUDE.md
   .claude/hooks
+  .claude/memory-vault
 )
