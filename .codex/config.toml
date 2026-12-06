@@ -8,6 +8,7 @@ approval_policy = "never"
 daemon_auto_start = false
 
 [tui]
+theme = "rex"
 screen_reader_detection_done = true
 alternate_screen = "never"
 raw_output_mode = false
