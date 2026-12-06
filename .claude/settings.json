@@ -6,7 +6,7 @@
   "sandbox": {
     "enabled": false
   },
-  "apiKeyHelper": "security find-generic-password -s magpie-gateway-key -w 2>/dev/null || systemd-creds --user decrypt --name=magpie-gateway-key ~/.config/credstore.encrypted/magpie-gateway-key - 2>/dev/null",
+  "apiKeyHelper": "security find-generic-password -s magpie-gateway-key -w 2>/dev/null || systemd-creds --user decrypt --name=magpie-gateway-key ~/.config/credstore.encrypted/magpie-gateway-key - 2>/dev/null || cat ~/.config/credstore/magpie-gateway-key 2>/dev/null",
   "env": {
     "ANTHROPIC_BASE_URL": "http://thinklab.tailc2d9.ts.net:3425",
     "ANTHROPIC_CUSTOM_MODEL_OPTION": "openrouter/google/gemini-4-neon",

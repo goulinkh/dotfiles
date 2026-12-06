@@ -31,6 +31,7 @@ MIDDLEWARE_SRC="$DIR/magpie/openrouter-pin.middleware.js"
 MIDDLEWARE="$HOME/.config/magpie/middleware/openrouter-pin.middleware.js"
 KEY_NAME=magpie-gateway-key
 CREDSTORE="$HOME/.config/credstore.encrypted/$KEY_NAME"
+CREDSTORE_PLAIN="$HOME/.config/credstore/$KEY_NAME"
 export MAGPIE_NO_STATS=1 DO_NOT_TRACK=1
 
 usage() {
@@ -68,10 +69,18 @@ openrouter_key() {
   esac
 }
 
+has_systemd_user_creds() {
+  command -v systemd-creds >/dev/null 2>&1 || return 1
+  case "$(systemd-creds --help 2>&1)" in
+    *--user*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
 has_key() {
   case "$(uname -s)" in
     Darwin) security find-generic-password -s "$KEY_NAME" >/dev/null 2>&1 ;;
-    *) [ -f "$CREDSTORE" ] ;;
+    *) [ -f "$CREDSTORE" ] || [ -f "$CREDSTORE_PLAIN" ] ;;
   esac
 }
 
@@ -82,8 +91,17 @@ store_key() {
   case "$(uname -s)" in
     Darwin) security add-generic-password -U -a "$USER" -s "$KEY_NAME" -w "$key" ;;
     *)
-      mkdir -p "$(dirname "$CREDSTORE")"
-      printf '%s' "$key" | systemd-creds --user encrypt --name="$KEY_NAME" - "$CREDSTORE"
+      if has_systemd_user_creds; then
+        mkdir -p "$(dirname "$CREDSTORE")"
+        printf '%s' "$key" | systemd-creds --user encrypt --name="$KEY_NAME" - "$CREDSTORE"
+        rm -f "$CREDSTORE_PLAIN"
+      else
+        install -d -m 700 "$(dirname "$CREDSTORE_PLAIN")"
+        (umask 077 && printf '%s' "$key" > "$CREDSTORE_PLAIN")
+        chmod 600 "$CREDSTORE_PLAIN"
+        rm -f "$CREDSTORE"
+        echo "   systemd-creds --user unavailable; stored mode 0600 at $CREDSTORE_PLAIN"
+      fi
       ;;
   esac
   echo "   saved the magpie gateway key"
