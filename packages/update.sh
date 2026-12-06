@@ -95,6 +95,12 @@ if ! bash "$DIR/opencode.sh"; then
   failures=$((failures + 1))
 fi
 
+# Claude Code: installed where missing, otherwise updated.
+if ! bash "$DIR/claude-code.sh"; then
+  echo "   failed: packages/claude-code.sh" >&2
+  failures=$((failures + 1))
+fi
+
 # terminal-browser and its agent skill symlinks.
 if ! bash "$DIR/terminal-browser.sh"; then
   echo "   failed: packages/terminal-browser.sh" >&2

@@ -23,6 +23,9 @@ bash "$DIR/herdr.sh"
 # OpenCode v2, configured by setup-opencode.sh.
 bash "$DIR/opencode.sh"
 
+# Claude Code, which reaches its models through magpie (setup-magpie.sh).
+bash "$DIR/claude-code.sh"
+
 # terminal-browser and its agent skills.
 bash "$DIR/terminal-browser.sh"
 
