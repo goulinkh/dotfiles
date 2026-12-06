@@ -1,29 +1,21 @@
+# Written by setup-agent-models.sh from agent-models.txt; edit that file instead.
 providers:
-  openai-codex:
+  anthropic:
     modelOverrides:
-      gpt-6-astra:
-        contextWindow: 250000
-      gpt-6-sol:
-        contextWindow: 250000
+      claude-fable-5-2:
+        contextWindow: 256000
+        maxTokens: 128000
   openrouter:
     modelOverrides:
-      google/gemini-3.5-flash:
+      google/gemini-4-neon:
+        contextWindow: 256000
+        maxTokens: 128000
         compat:
           openRouterRouting:
-            only: [google-ai-studio]
-      z-ai/glm-5.2:
+            only: [google-vertex/global/priority]
+      anthropic/claude-opus-5.5:
+        contextWindow: 256000
+        maxTokens: 128000
         compat:
           openRouterRouting:
-            only: [novita/fp8]
-      moonshotai/kimi-k2.7-code:
-        compat:
-          openRouterRouting:
-            only: [together]
-  github-copilot:
-    modelOverrides:
-      claude-opus-5.5:
-        contextWindow: 250000
-      claude-sonnet-5:
-        contextWindow: 250000
-      gpt-6.2-sol:
-        contextWindow: 250000
+            only: [google-vertex]

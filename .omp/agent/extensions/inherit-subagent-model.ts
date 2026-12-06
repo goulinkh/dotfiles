@@ -2,7 +2,7 @@ import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 
 /**
  * Route every task/eval subagent to the parent session's live model, so
- * switching the main model (e.g. Sol ↔ Opus) also switches its subagents.
+ * switching the main model (e.g. Neon ↔ Opus) also switches its subagents.
  * Service tier (fast mode) already follows via `tier.subagent: inherit`.
  */
 export default function inheritSubagentModel(pi: ExtensionAPI) {

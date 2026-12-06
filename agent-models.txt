@@ -1,0 +1,17 @@
+# Models pi, omp and OpenCode share. setup-agent-models.sh writes them into
+# their configs on install.sh and dotsync; edit this file, not those configs.
+#
+# The first line is the default model, with the role "default"; the rest follow
+# it in the model cycle.
+# Columns:
+#   role      omp model role, also its place in omp's cycle (pi and OpenCode ignore it)
+#   model     provider/model-id, as pi and omp name it
+#   thinking  thinking level
+#   upstream  for OpenRouter models, the only upstream OpenRouter may use
+#             (an endpoint tag or provider slug from
+#             https://openrouter.ai/api/v1/models/<model-id>/endpoints), or "-"
+#
+# role    model                                  thinking  upstream
+default   openrouter/google/gemini-4-neon        xhigh     google-vertex/global/priority
+opus      openrouter/anthropic/claude-opus-5.5   high      google-vertex
+fable     anthropic/claude-fable-5-2             xhigh     -

@@ -13,7 +13,7 @@
 # left alone. Pi's Anthropic, OpenAI Codex and Google logins aren't copied:
 # their refresh tokens rotate or belong to another OAuth client, so sharing one
 # would sign Pi or OpenCode out. OpenCode gets Claude from Claude Code's login
-# (opencode-claude-auth) and Gemini from its Antigravity plugin instead.
+# (opencode-claude-auth); Gemini comes through OpenRouter.
 #
 # Safe to re-run; install.sh and sync.sh call it. Installs OpenCode first
 # where it's missing (packages/opencode.sh).

@@ -1,12 +1,12 @@
 # OpenCode
 
-OpenCode v2 set up to match Pi, which stays the main agent: same model,
+OpenCode v2 set up to match Pi, which stays the main agent: same models,
 instructions and skills. Everything here is linked into `~/.config/opencode`
 by [files.sh](../../files.sh), except `cli.json`, which is merged (see below).
 
 | Path | What it is |
 |---|---|
-| `opencode.jsonc` | Server config: model, providers, plugins (including memory), permissions |
+| `opencode.jsonc` | Server config: plugins (including memory) and permissions; its model and providers are written by [setup-agent-models.sh](../../setup-agent-models.sh) from [agent-models.txt](../../agent-models.txt) |
 | `AGENTS.md` | Links to Pi's instructions |
 | `cli.dotfiles.json` | TUI settings, merged into `cli.json` |
 | `plugins/rich-markdown` | Markdown like pi-rich-markdown: tables, images, Mermaid, icons, badges |

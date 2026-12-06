@@ -48,14 +48,11 @@ FILES=(
   .pi/agent/settings.json
   .pi/agent/models.json
   .pi/agent/pi-auto-title.json
-  .pi/agent/web-search.json
   .pi/agent/APPEND_SYSTEM.md
   .pi/agent/prompts/explain.md
   .pi/agent/prompts/visual-explain.md
-  .pi/agent/extensions/fast-mode.json
-  .pi/agent/extensions/openrouter-vertex.ts
+  .pi/agent/extensions/openrouter-routing.ts
   .pi/agent/extensions/rex-session.ts
-  .pi/agent/extensions/subagent
   # pi-review and the Claude /review skill read REVIEW_GUIDELINES.md beside
   # the nearest .pi (or .claude) directory, which is ~ for most projects.
   REVIEW_GUIDELINES.md

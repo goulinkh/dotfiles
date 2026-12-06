@@ -14,17 +14,14 @@
 !.pi/agent/models.json
 !.pi/agent/APPEND_SYSTEM.md
 !.pi/agent/pi-auto-title.json
-!.pi/agent/web-search.json
 !.pi/agent/prompts/
 .pi/agent/prompts/*
 !.pi/agent/prompts/explain.md
 !.pi/agent/prompts/visual-explain.md
 !.pi/agent/extensions/
 .pi/agent/extensions/*
-!.pi/agent/extensions/fast-mode.json
-!.pi/agent/extensions/openrouter-vertex.ts
+!.pi/agent/extensions/openrouter-routing.ts
 !.pi/agent/extensions/rex-session.ts
-!.pi/agent/extensions/subagent/
 
 # Herdr writes editor type files into each mod folder.
 .config/herdr-app/mods/*/gpui-kit.d.ts

@@ -86,8 +86,11 @@ bash "$DIR/setup-vscode.sh" || echo "   vscode linking failed — re-run: ./setu
 # Ghostty, iTerm2, Rex, and GNOME Terminal fonts.
 bash "$DIR/setup-terminals.sh" || echo "   terminal font setup failed — re-run: ./setup-terminals.sh" >&2
 
-# Remove Pi's dropped memory systems and ghost autocomplete from this machine.
+# Remove what Pi's dropped add-ons left on this machine.
 bash "$DIR/cleanup-pi-legacy.sh" || echo "   pi legacy cleanup failed — re-run: ./cleanup-pi-legacy.sh" >&2
+
+# Write the model lineup in agent-models.txt into the pi, omp and OpenCode configs.
+bash "$DIR/setup-agent-models.sh" || echo "   agent model setup failed — re-run: ./setup-agent-models.sh" >&2
 
 # Claude memory vault: clone, memory folder links, background sync timer.
 bash "$DIR/setup-claude-memory.sh" || echo "   claude memory vault setup failed — re-run: ./setup-claude-memory.sh" >&2

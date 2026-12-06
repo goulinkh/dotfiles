@@ -24,7 +24,7 @@ Choose `bash` or Rex on your own based on what the work needs, without waiting t
 - **`bash`** (default): headless, stateless commands whose output only the agent needs—queries, git/CLI plumbing, builds, typechecks, linters, and tests.
 - **Rex**: live, persistent PTYs in your shared workspace—dev servers, watchers, REPLs, debuggers, interactive/TUI commands, stateful shells, or inspecting panes you already have open. Use Rex instead of `&`, `nohup`, or `tmux`. Prefer `tools.rex_*` over the `rex` CLI when available; fall back to `bash` outside Rex.
 - **Respect existing panes:** read existing panes when relevant (e.g. to check whether a server is already running or inspect logs the user mentions), but never type into, interrupt, clear, or close a pane you did not create unless explicitly asked.
-- **Stay out of the way:** open agent-created processes in an unfocused new tab labeled `pi: <purpose>` (split beside the current pane only when side-by-side visibility is helpful or requested). Never steal focus unless asked.
+- **Stay out of the way:** open agent-created processes in an unfocused new tab labeled `<agent>: <purpose>` (for example `pi: tests` or `omp: tests`) (split beside the current pane only when side-by-side visibility is helpful or requested). Never steal focus unless asked.
 - **Clean up or hand off:** close temporary panes/tabs when done. Leave a pane running only if later steps need it or the user wants it kept open, and mention anything left running at the end of the turn.
 
 ## Browser

@@ -1,18 +1,16 @@
 {
   "defaultProvider": "openrouter",
-  "defaultModel": "anthropic/claude-opus-5.5",
+  "defaultModel": "google/gemini-4-neon",
   "enabledModels": [
+    "openrouter/google/gemini-4-neon",
     "openrouter/anthropic/claude-opus-5.5",
-    "openai-codex/gpt-6.2-sol",
-    "anthropic/claude-fable-5-2",
-    "openai-codex/gpt-6-astra",
-    "google/antigravity-gemini-4-neon"
+    "anthropic/claude-fable-5-2"
   ],
   "defaultThinkingLevel": "xhigh",
   "modelThinkingLevels": {
-    "openai-codex/gpt-6-astra": "xhigh",
+    "openrouter/google/gemini-4-neon": "xhigh",
     "openrouter/anthropic/claude-opus-5.5": "high",
-    "google/antigravity-gemini-4-neon": "xhigh"
+    "anthropic/claude-fable-5-2": "xhigh"
   },
   "defaultTools": [
     "+codemode",
@@ -23,32 +21,21 @@
   "hideThinkingBlock": true,
   "quietStartup": true,
   "tuiMode": "regular",
-  "//": "Keep @cortexkit/pi-antigravity-auth unpinned (no @version) so pi update --extensions installs the newest release; exact npm versions are never checked for updates.",
   "packages": [
     "npm:pi-notify@1.4.0",
     "git:github.com/goulinkh/pi-usage",
     "npm:better-claude-code-ui@0.1.9",
     "~/.config/pi/compact-status-line",
-    "git:github.com/goulinkh/pi-rich-markdown@264eb1ffba4934b685f2a956438151791cc04d3a",
+    "git:github.com/goulinkh/pi-rich-markdown",
     "npm:pi-btw@0.8.0",
     "git:github.com/goulinkh/pi-auto-title",
     "git:github.com/earendil-works/pi-review@f1de050504936046c0f85b21fec0e0a93ef394eb",
-    "git:github.com/goulinkh/pi-jev-router@a6d9e994c9f5f2374d51ed04fc2eb6ceb3f67a97",
-    "npm:@cortexkit/pi-antigravity-auth",
-    "git:github.com/dmmulroy/rex-sdk@43fe9ba3028ce687b66e451a9549f8262abf92b9",
-    "npm:pi-web-search@1.7.0",
-    "npm:pi-subagents@0.90.0"
+    "git:github.com/dmmulroy/rex-sdk@43fe9ba3028ce687b66e451a9549f8262abf92b9"
   ],
   "lastChangelogVersion": "1.8.0",
   "pi-usage": {
     "usageMode": "used",
-    "usagePlacement": "inlineFooter",
-    "modelProviders": {
-      "auto/gpt-auto": "openai-codex"
-    }
-  },
-  "extensionChangelogVersions": {
-    "{\"source\":\"npm:pi-subagents@0.90.0\",\"scope\":\"user\"}": "0.90.0"
+    "usagePlacement": "inlineFooter"
   },
   "markdown": {
     "mermaid": "off"
@@ -58,5 +45,6 @@
     "cacheWarming": true,
     "compactionCosts": true,
     "reasoningDrops": true
-  }
+  },
+  "theme": "rex"
 }

@@ -1,16 +1,17 @@
 setupVersion: 2
 enabledModels:
-  - anthropic/claude-opus-5-5
-  - openai-codex/gpt-6.2-sol
+  - openrouter/google/gemini-4-neon
+  - openrouter/anthropic/claude-opus-5.5
+  - anthropic/claude-fable-5-2
 modelRoles:
+  default: openrouter/google/gemini-4-neon:xhigh
+  opus: openrouter/anthropic/claude-opus-5.5:high
+  fable: anthropic/claude-fable-5-2:xhigh
   smol: github-copilot/claude-sonnet-5:xhigh
-  opus: anthropic/claude-opus-5-5:high
-  sol: openai-codex/gpt-6.2-sol:xhigh
-  plan: openai-codex/gpt-6.2-sol:xhigh
-  default: anthropic/claude-opus-5-5
 cycleOrder:
   - default
-  - sol
+  - opus
+  - fable
 hideThinkingBlock: true
 textVerbosity: low
 ttsr:
@@ -23,10 +24,6 @@ composer:
   shape: pi
 startup:
   quiet: true
-retry:
-  fallbackChains:
-    github-copilot/gpt-6.2-sol:
-      - openai-codex/gpt-6-sol
 tier:
   openai: none
   anthropic: priority
@@ -51,11 +48,3 @@ statusLine:
     - cost
     - context_pct
   showHookStatus: false
-task:
-  agentModelOverrides:
-    task: openai-codex/gpt-6.2-sol:xhigh
-    scout: openai-codex/gpt-6.2-sol:xhigh
-    reviewer: openai-codex/gpt-6.2-sol:xhigh
-    security-reviewer: openai-codex/gpt-6.2-sol:xhigh
-    seance: openai-codex/gpt-6.2-sol:xhigh
-    sonic: openai-codex/gpt-6.2-sol:xhigh
