@@ -50,7 +50,7 @@ fi
 echo "==> Re-linking dotfiles"
 source "$DIR/files.sh"
 for f in "${FILES[@]}"; do
-  src="$(dotfile_source "$f")"
+  src="$DIR/$f"
   dst="$HOME/$f"
   [ -e "$src" ] || continue
   if [ -e "$dst" ] && [ ! -L "$dst" ]; then

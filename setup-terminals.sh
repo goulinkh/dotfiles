@@ -6,7 +6,6 @@
 #   iTerm2   every profile's ASCII and non-ASCII font, keeping their sizes.
 #   Rex      the workspace terminal font; no fading of unfocused split panes.
 #   GNOME Terminal (Linux)  the default profile's font.
-# Herdr's font is set in .config/herdr-app/settings*.json; herdr-core has none.
 set -euo pipefail
 
 FAMILY="Maple Mono NF"

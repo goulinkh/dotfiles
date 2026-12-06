@@ -83,12 +83,6 @@ if ! bash "$DIR/rex.sh" --update; then
   failures=$((failures + 1))
 fi
 
-# Herdr app and herdr-core: installed where missing, otherwise updated.
-if ! bash "$DIR/herdr.sh"; then
-  echo "   failed: packages/herdr.sh" >&2
-  failures=$((failures + 1))
-fi
-
 # OpenCode: installed where missing, otherwise updated.
 if ! bash "$DIR/opencode.sh"; then
   echo "   failed: packages/opencode.sh" >&2
@@ -104,12 +98,6 @@ fi
 # terminal-browser and its agent skill symlinks.
 if ! bash "$DIR/terminal-browser.sh"; then
   echo "   failed: packages/terminal-browser.sh" >&2
-  failures=$((failures + 1))
-fi
-
-# SF Pro Text for Herdr's UI font, where it's missing (macOS only).
-if ! bash "$DIR/sf-pro.sh"; then
-  echo "   failed: packages/sf-pro.sh" >&2
   failures=$((failures + 1))
 fi
 

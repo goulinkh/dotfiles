@@ -1,5 +1,4 @@
-# Project picker. Sourced from .zshrc; .zlogin opens it in new Rex and Herdr
-# panes.
+# Project picker. Sourced from .zshrc; .zlogin opens it in new Rex panes.
 #
 #   proj            pick a project, then run the chosen action in this shell
 #   proj --here     choose what to run in the project this shell is in
@@ -14,7 +13,7 @@
 #
 # Projects are git/jj repos found $PROJ_DEPTH levels under each of
 # $PROJ_ROOTS, plus any repo zoxide knows about. The repo this shell is in
-# comes first (a new Herdr space starts in the focused terminal's folder).
+# comes first.
 # Then come repos zoxide has seen, by frecency: the scores of every folder
 # zoxide tracks in the repo, its subfolders included, added up. The rest
 # follow by path. ~/Lab and ~/lab are listed separately because a symlinked

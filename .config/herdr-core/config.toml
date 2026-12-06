@@ -1,6 +1,0 @@
-# herdr-core settings (hc --help). Linked into $HOME by install.sh and sync.sh.
-#
-# Explicitly start a login shell: remote terminals otherwise launch plain
-# zsh and skip ~/.zlogin, which opens the project picker once per Herdr pane.
-# Enter in the picker starts Pi.
-shell = ["zsh", "-l"]

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Maple Mono Nerd Font, from the latest maple-font GitHub release.
-# The code and terminal font for Zed, VS Code, Herdr, Ghostty, iTerm2, Rex,
+# The code and terminal font for Zed, VS Code, Ghostty, iTerm2, Rex,
 # and GNOME Terminal, as the family "Maple Mono NF".
 #
 # Installs every TTF into the user font dir, without sudo:

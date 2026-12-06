@@ -33,7 +33,7 @@ if command -v apt-get >/dev/null 2>&1 && ! command -v gh >/dev/null 2>&1; then
   sudo apt-get install -y gh
 fi
 
-# Maple Mono NF: code + terminal font for Zed, VS Code, Herdr, and GNOME Terminal.
+# Maple Mono NF: code + terminal font for Zed, VS Code and GNOME Terminal.
 bash "$DIR/maple-mono.sh" || echo "   font install failed — re-run: ./packages/maple-mono.sh" >&2
 
 # mise has no apt package; use the official installer.
@@ -44,9 +44,6 @@ bash "$DIR/common.sh"
 
 # Rex server (apt package + personal server unit); updates an existing install.
 bash "$DIR/rex.sh"
-
-# herdr-core (hc), so Herdr on other machines can run terminals here.
-bash "$DIR/herdr.sh"
 
 # OpenCode v2, configured by setup-opencode.sh.
 bash "$DIR/opencode.sh"

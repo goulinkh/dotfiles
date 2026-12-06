@@ -1,15 +1,6 @@
 # Dotfiles symlinked into $HOME by install.sh and sync.sh.
 # Single source of truth — edit here, both scripts pick it up.
 
-# Resolve platform-specific sources without changing their destination names.
-# The caller sets DIR to the dotfiles repository root.
-dotfile_source() {
-  case "$1:$(uname -s)" in
-    .config/herdr-app/settings.json:Linux)
-      printf '%s\n' "$DIR/.config/herdr-app/settings.linux.json" ;;
-    *) printf '%s\n' "$DIR/$1" ;;
-  esac
-}
 FILES=(
   .zshenv
   .zshrc
@@ -74,18 +65,6 @@ FILES=(
   .config/zed/tasks.json
   .config/htop/htoprc
   .config/ghostty/config
-  .config/herdr-core/config.toml
-  .config/herdr-app/settings.json
-  .config/herdr-app/programs.json
-  .config/herdr-app/layouts/my-main.json
-  .config/herdr-app/mods/my-chrome
-  .config/herdr-app/mods/my-changes
-  .config/herdr-app/mods/my-file-links
-  .config/herdr-app/mods/my-files
-  .config/herdr-app/mods/my-tabs
-  .config/herdr-app/mods/system-notify
-  .config/herdr-app/themes/rex-one-dark-two.json
-  .config/herdr-app/themes/rex-merino-light.json
   .copilot/settings.json
   .claude/settings.json
   .claude/skills/gohuman
