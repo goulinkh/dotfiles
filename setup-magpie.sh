@@ -201,7 +201,8 @@ elif [ "$restart" = 1 ]; then
   echo "   restarted the gateway service"
 fi
 systemctl --user is-active -q magpie || "$MAGPIE" daemon start >/dev/null
-# The weekly update. PATH is this shell's, so the timer finds go, git and jq.
+# The weekly update. A fixed PATH, so reruns from other shells leave the unit as
+# it is; mise's shims give it go.
 units="$HOME/.config/systemd/user"
 service="$(cat <<EOF
 [Unit]
@@ -209,7 +210,7 @@ Description=Update the magpie gateway from its newest source
 
 [Service]
 Type=oneshot
-Environment=PATH=$PATH
+Environment=PATH=$HOME/.local/bin:$HOME/.local/share/mise/shims:/usr/local/bin:/usr/bin:/bin
 ExecStart=/bin/bash $DIR/setup-magpie.sh --update
 EOF
 )"
