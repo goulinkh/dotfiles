@@ -24,6 +24,7 @@ set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 GATEWAY_HOST=thinklab
 PORT=3425
+WEB_PORT=3430
 MAGPIE="$HOME/.local/bin/magpie"
 SRC="$HOME/src/magpie"
 MIDDLEWARE_SRC="$DIR/magpie/openrouter-pin.middleware.js"
@@ -182,19 +183,23 @@ fi
 "$MAGPIE" plugin list 2>/dev/null | grep -qF "$MIDDLEWARE" || "$MAGPIE" plugin add "$MIDDLEWARE" >/dev/null
 "$MAGPIE" plugin options "$MIDDLEWARE" "$(openrouter_pins)" >/dev/null
 
-# The gateway, on the Tailscale address only: other machines reach it, and
-# without a key they get 401.
+# The gateway on the Tailscale address only (other machines reach it, and
+# without a key they get 401), plus the web UI on loopback (for tailscale
+# serve). Re-installing in place (instead of uninstalling first) preserves the
+# existing MAGPIE_WEB_KEY across updates. Note that `magpie daemon web on`
+# drops MAGPIE_ADDR from the unit, so re-running this script restores both.
 ip="$(tailscale ip -4 2>/dev/null | head -1)"
 if [ -z "$ip" ]; then
   echo "   no Tailscale address — bring Tailscale up, then re-run: ./setup-magpie.sh" >&2
   exit 1
 fi
 addr="$ip:$PORT"
+web_addr="127.0.0.1:$WEB_PORT"
 unit="$HOME/.config/systemd/user/magpie.service"
-if ! grep -qF "MAGPIE_ADDR=$addr" "$unit" 2>/dev/null; then
-  [ -f "$unit" ] && "$MAGPIE" daemon uninstall >/dev/null
-  MAGPIE_ADDR="$addr" "$MAGPIE" daemon install --no-web >/dev/null
-  echo "   gateway service on $addr"
+if ! grep -qF "MAGPIE_ADDR=$addr" "$unit" 2>/dev/null \
+  || ! grep -qF -- "--web=$web_addr" "$unit" 2>/dev/null; then
+  MAGPIE_ADDR="$addr" "$MAGPIE" daemon install --web --addr "$web_addr" >/dev/null
+  echo "   gateway service on $addr (web on $web_addr)"
 elif [ "$restart" = 1 ]; then
   # Only on a change: a restart cuts off replies being streamed.
   "$MAGPIE" daemon restart >/dev/null
