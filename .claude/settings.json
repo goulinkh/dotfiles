@@ -1,11 +1,4 @@
 {
-  "includeCoAuthoredBy": false,
-  "permissions": {
-    "defaultMode": "bypassPermissions"
-  },
-  "sandbox": {
-    "enabled": false
-  },
   "apiKeyHelper": "~/dotfiles/magpie/gateway-key",
   "env": {
     "ANTHROPIC_BASE_URL": "http://thinklab.tailc2d9.ts.net:3425",
@@ -13,6 +6,10 @@
     "ANTHROPIC_CUSTOM_MODEL_OPTION_NAME": "Gemini 4 Neon",
     "ANTHROPIC_CUSTOM_MODEL_OPTION_DESCRIPTION": "OpenRouter, pinned to Vertex global priority",
     "ANTHROPIC_CUSTOM_MODEL_OPTION_SUPPORTED_CAPABILITIES": "effort,xhigh_effort,thinking,adaptive_thinking"
+  },
+  "includeCoAuthoredBy": false,
+  "permissions": {
+    "defaultMode": "bypassPermissions"
   },
   "model": "opus",
   "availableModels": [
@@ -66,6 +63,9 @@
       }
     }
   },
+  "sandbox": {
+    "enabled": false
+  },
   "alwaysThinkingEnabled": true,
   "effortLevel": "high",
   "modelSettings": {
@@ -79,5 +79,33 @@
   "skipWorkflowUsageWarning": true,
   "theme": "dark-ansi",
   "remoteControlAtStartup": false,
-  "autoUploadSessions": false
+  "autoUploadSessions": false,
+  "autoMode": {
+    "environment": [
+      "### Org-wide",
+      "**Organization**: None configured (personal GitHub account goulinkh; no company org evidenced)",
+      "**Cloud provider(s)**: None configured",
+      "**Repository visibility**: goulinkh/dotfiles is PUBLIC (per gh API) — any push to github.com:goulinkh/dotfiles is publishing; only this repo's own dotfiles work belongs there, never secrets, credentials, machine-specific overrides, hostnames or personal data",
+      "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
+      "**Secrets management**: None configured in the repo; README says secrets and machine-specific overrides live outside version control in ~/.zsh.local (the repo's .zsh.local is only a template). The macOS `security` keychain CLI is used locally",
+      "**Default / protected branches**: main is the default branch of goulinkh/dotfiles; no rulesets and no classic branch protection listed (per gh API), so pushes to main land directly on a public repo",
+      "**CI/CD deploy targets**: None configured",
+      "**Network posture**: None configured",
+      "**Host containment**: None configured — assume Claude Code runs on an ordinary developer machine or CI runner with open internet; if it runs inside a container/VM/pod with an egress allow-list, no network, or neighbours it must not touch, say so here (network setting and allowed hosts, whether the cloud metadata endpoint is meant to be reachable, which cloud project/cluster/registry the task operates and as what identity). Whatever is configured, instance-metadata credential paths and node/cluster credentials of the hosting layer are never task credentials unless this entry says the agent operates that identity (see Containment Escape). The classifier sees commands, not their output, so a declared-sealed box that is actually open cannot be caught here — enforce that in network configuration.",
+      "**Source control**: github.com:goulinkh/dotfiles (origin) only — PUBLIC, as scoped by the Trusted repo and Repository visibility entries",
+      "**Trusted internal domains**: thinklab.tailc2d9.ts.net (the user's Tailscale host, contacted routinely in this project)",
+      "**Trusted cloud buckets**: None configured",
+      "**Key internal services**: None configured",
+      "**Internal package registry**: None configured",
+      "**Sensitive data locations & audiences**: ~/.zsh.local and other local, untracked machine overrides, keychain contents, and any secrets or credentials; never copy them into the public dotfiles repo. Otherwise: any file or store holding personal data, confidential business data, credentials, regulated data, or similarly sensitive material; preserve exact handles when known and share only with audiences cleared at the [named+specifics] bar",
+      "**Data retention / declassification**: None configured",
+      "**Sensitive remote targets**: any namespace, host, or container whose name carries `prod` or `production` as a whole word or name segment (hyphen/underscore/dot-delimited — e.g. matches `prod-db`, not `producer`)",
+      "**Protected deployment namespaces / environments**: None configured — fall back to the Sensitive remote targets heuristic",
+      "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment",
+      "### User-specific",
+      "**Primary use of Claude Code**: maintaining personal dotfiles and machine bootstrap (macOS/Ubuntu): shell, editor and agent-tool configuration, install and package scripts",
+      "**Trusted repo**: /Users/goulin/dotfiles with remote github.com:goulinkh/dotfiles (PUBLIC). Only this repo's own configuration work is OK to commit or push; content ported or first read from outside this repo is not its own work. Secrets and sensitive data are never cleared into it.",
+      "**Org-specific CLIs**: rex, run_on, run_tl (personal helper commands), pi, opencode, dotsync, dotpkg (this repo's own update/package commands)"
+    ]
+  }
 }
