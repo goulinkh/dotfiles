@@ -7,7 +7,7 @@
   // The default model and the lineup's context caps and OpenRouter upstreams
   // come from agent-models.txt; setup-agent-models.sh rewrites this region.
   // setup-agent-models.sh: begin
-  "model": "openrouter/google/gemini-4-neon#xhigh",
+  "model": "magpie/openrouter/google/gemini-4-neon#xhigh",
   "providers": {
     "anthropic": {
       "models": {
@@ -47,6 +47,33 @@
               ],
               "zdr": true
             }
+          }
+        }
+      }
+    },
+    "magpie": {
+      "name": "magpie",
+      "package": "@opencode/ai/providers/anthropic-compatible",
+      "settings": {
+        "baseURL": "http://thinklab.tailc2d9.ts.net:3425/v1"
+      },
+      "models": {
+        "openrouter/google/gemini-4-neon": {
+          "limit": {
+            "context": 256000,
+            "output": 128000
+          }
+        },
+        "openrouter/anthropic/claude-opus-5.5": {
+          "limit": {
+            "context": 256000,
+            "output": 128000
+          }
+        },
+        "claude/claude-fable-5-2": {
+          "limit": {
+            "context": 256000,
+            "output": 128000
           }
         }
       }

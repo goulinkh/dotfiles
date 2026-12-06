@@ -1,16 +1,16 @@
 {
-  "defaultProvider": "openrouter",
-  "defaultModel": "google/gemini-4-neon",
+  "defaultProvider": "magpie",
+  "defaultModel": "openrouter/google/gemini-4-neon",
   "enabledModels": [
-    "openrouter/google/gemini-4-neon",
-    "openrouter/anthropic/claude-opus-5.5",
-    "anthropic/claude-fable-5-2"
+    "magpie/openrouter/google/gemini-4-neon",
+    "magpie/openrouter/anthropic/claude-opus-5.5",
+    "magpie/claude/claude-fable-5-2"
   ],
   "defaultThinkingLevel": "xhigh",
   "modelThinkingLevels": {
-    "openrouter/google/gemini-4-neon": "xhigh",
-    "openrouter/anthropic/claude-opus-5.5": "high",
-    "anthropic/claude-fable-5-2": "xhigh"
+    "magpie/openrouter/google/gemini-4-neon": "xhigh",
+    "magpie/openrouter/anthropic/claude-opus-5.5": "high",
+    "magpie/claude/claude-fable-5-2": "xhigh"
   },
   "defaultTools": [
     "+codemode",

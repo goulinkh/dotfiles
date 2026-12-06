@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Write the model lineup in agent-models.txt into the pi, omp and OpenCode
-# configs in this repository, which files.sh links into $HOME:
+# configs in this repository, which files.sh links into $HOME. Each agent gets a
+# "magpie" provider for the gateway on thinklab (setup-magpie.sh) holding the
+# lineup, and starts on it, so every machine has every model with only its
+# gateway key. The direct providers keep their overrides, for use by hand.
 #   pi        .pi/agent/settings.json  default, enabled models, thinking levels
 #             .pi/agent/models.json    modelOverrides: context caps, OpenRouter upstream
 #   omp       .omp/agent/config.yml    enabledModels, modelRoles, cycleOrder
@@ -36,7 +39,11 @@ lineup="$(awk '!/^[[:space:]]*(#|$)/ { print $1, $2, $3, $4 }' "$LINEUP" | jq -R
     id: (.[1] | split("/")[1:] | join("/")),
     thinking: .[2],
     upstream: (if .[3] == "-" or .[3] == null then null else .[3] end)
-  }]')"
+  }]
+  | map(. + {
+      gateway: (if .provider == "anthropic" then "claude/\(.id)" else .model end),
+      claude: (.id | test("claude"))
+    })')"
 if [ "$(jq 'length' <<<"$lineup")" -eq 0 ]; then
   echo "   $LINEUP lists no models" >&2
   exit 1
@@ -54,6 +61,11 @@ fi
 # only with zero data retention. omp's openRouterRouting accepts "only" and "order"
 # alone, so omp gets the upstream without the zdr filter.
 ROUTING='def routing: if .upstream then {only: [.upstream], zdr: true} else null end;'
+
+# The magpie gateway, and the command that prints this machine's key for it.
+GATEWAY_URL=http://thinklab.tailc2d9.ts.net:3425
+GATEWAY_KEY='!~/dotfiles/magpie/gateway-key'
+GW="--arg url $GATEWAY_URL --arg key $GATEWAY_KEY"
 
 # Replace a file's content only when it changed, writing through symlinks.
 replace() {
@@ -87,16 +99,18 @@ apply() {
 
   # pi: the default, the models offered in /model and Ctrl+P, and their thinking levels.
   replace "$pi_settings" "$(jq --argjson l "$lineup" '
-    .defaultProvider = $l[0].provider
-    | .defaultModel = $l[0].id
-    | .enabledModels = [$l[].model]
-    | .modelThinkingLevels = ($l | map({key: .model, value: .thinking}) | from_entries)
+    .defaultProvider = "magpie"
+    | .defaultModel = $l[0].gateway
+    | .enabledModels = [$l[] | "magpie/\(.gateway)"]
+    | .modelThinkingLevels = ($l | map({key: "magpie/\(.gateway)", value: .thinking}) | from_entries)
   ' "$pi_settings")"
 
-  # pi: context caps and OpenRouter upstreams for the lineup, and nothing else.
-  replace "$pi_models" "$(jq --argjson l "$lineup" --argjson ctx "$CONTEXT_WINDOW" --argjson out "$MAX_OUTPUT" "$ROUTING"'
+  # pi: the magpie provider, and context caps and OpenRouter upstreams for the
+  # lineup's direct providers. Claude models refuse thinking off.
+  # shellcheck disable=SC2086
+  replace "$pi_models" "$(jq --argjson l "$lineup" --argjson ctx "$CONTEXT_WINDOW" --argjson out "$MAX_OUTPUT" $GW "$ROUTING"'
     .providers |= (
-      (with_entries(.value |= del(.modelOverrides) | select(.value != {})))
+      (del(.magpie) | with_entries(.value |= del(.modelOverrides) | select(.value != {})))
       * ($l | group_by(.provider) | map({
           key: .[0].provider,
           value: {modelOverrides: (map({
@@ -106,10 +120,26 @@ apply() {
           }) | from_entries)}
         }) | from_entries)
     )
+    | .providers.magpie = {
+        name: "magpie",
+        baseUrl: $url,
+        api: "anthropic-messages",
+        apiKey: $key,
+        models: [$l[] | {
+          id: .gateway,
+          reasoning: true,
+          input: ["text", "image"],
+          contextWindow: $ctx,
+          maxTokens: $out,
+          thinkingLevelMap: (if .claude then {off: null, xhigh: "xhigh", max: "max"} else {xhigh: "xhigh"} end),
+          compat: {forceAdaptiveThinking: true}
+        }]
+      }
   ' "$pi_models")"
 
-  # omp: the same overrides, generated whole.
-  replace "$omp_models" "$(jq -rn --argjson l "$lineup" --argjson ctx "$CONTEXT_WINDOW" --argjson out "$MAX_OUTPUT" "$ROUTING"'
+  # omp: the same, generated whole.
+  # shellcheck disable=SC2086
+  replace "$omp_models" "$(jq -rn --argjson l "$lineup" --argjson ctx "$CONTEXT_WINDOW" --argjson out "$MAX_OUTPUT" $GW "$ROUTING"'
     "# Written by setup-agent-models.sh from agent-models.txt; edit that file instead.",
     "providers:",
     ($l | group_by(.provider)[] |
@@ -121,7 +151,21 @@ apply() {
         (routing // empty |
           "        compat:",
           "          openRouterRouting:",
-          "            only: [\(.only | join(", "))]")))
+          "            only: [\(.only | join(", "))]"))),
+    "  magpie:",
+    "    baseUrl: \($url)",
+    "    api: anthropic-messages",
+    "    apiKey: \($key | @json)",
+    "    models:",
+    ($l[] |
+      "      - id: \(.gateway)",
+      "        reasoning: true",
+      "        thinking:",
+      "          mode: anthropic-adaptive",
+      "          efforts: [low, medium, high, xhigh\(if .claude then ", max" else "" end)]",
+      "        input: [text, image]",
+      "        contextWindow: \($ctx)",
+      "        maxTokens: \($out)")
   ')"
 
   # omp: enabled models, a role per lineup entry, and the cycle through those roles.
@@ -136,20 +180,22 @@ apply() {
     block == "modelRoles:" && /^  [^ ]/ { k = $1; sub(/:$/, "", k); roles[++m] = k; line[k] = $0 }
     END { for (i = 1; i <= m; i++) if (!(roles[i] in managed)) print line[roles[i]] }
   ' "$omp_config")"
-  config="$(yaml_block "$omp_config" enabledModels "$(jq -r '"enabledModels:", (.[] | "  - \(.model)")' <<<"$lineup")")"
+  config="$(yaml_block "$omp_config" enabledModels "$(jq -r '"enabledModels:", (.[] | "  - magpie/\(.gateway)")' <<<"$lineup")")"
   config="$(yaml_block <(printf '%s\n' "$config") modelRoles "$(
-    jq -r '"modelRoles:", (.[] | "  \(.role): \(.model):\(.thinking)")' <<<"$lineup"
+    jq -r '"modelRoles:", (.[] | "  \(.role): magpie/\(.gateway):\(.thinking)")' <<<"$lineup"
     [ -n "$kept" ] && printf '%s\n' "$kept"
   )")"
   config="$(yaml_block <(printf '%s\n' "$config") cycleOrder "$(jq -r '"cycleOrder:", (.[] | "  - \(.role)")' <<<"$lineup")")"
   replace "$omp_config" "$config"
 
   # OpenCode: the region between the setup-agent-models.sh markers. The model
-  # carries the default's thinking level as its variant.
+  # carries the default's thinking level as its variant. setup-magpie.sh stores
+  # the gateway key in OpenCode's credentials.
   local region
-  region="$(jq -n --argjson l "$lineup" --argjson ctx "$CONTEXT_WINDOW" --argjson out "$MAX_OUTPUT" "$ROUTING"'
+  # shellcheck disable=SC2086
+  region="$(jq -n --argjson l "$lineup" --argjson ctx "$CONTEXT_WINDOW" --argjson out "$MAX_OUTPUT" $GW "$ROUTING"'
     {
-      model: "\($l[0].model)#\($l[0].thinking)",
+      model: "magpie/\($l[0].gateway)#\($l[0].thinking)",
       providers: ($l | group_by(.provider) | map({
         key: .[0].provider,
         value: {models: (map({
@@ -157,7 +203,12 @@ apply() {
           value: ({limit: {context: $ctx, output: $out}}
             + (routing as $r | if $r then {body: {provider: $r}} else {} end))
         }) | from_entries)}
-      }) | from_entries)
+      }) | from_entries) + {magpie: {
+        name: "magpie",
+        package: "@opencode/ai/providers/anthropic-compatible",
+        settings: {baseURL: "\($url)/v1"},
+        models: ($l | map({key: .gateway, value: {limit: {context: $ctx, output: $out}}}) | from_entries)
+      }}
     }' | sed '1d;$d' | sed '$s/$/,/')"
   replace "$opencode" "$(REGION="$region" awk '
     /\/\/ setup-agent-models.sh: begin/ { print; print ENVIRON["REGION"]; skipping = 1; found = 1; next }
@@ -194,6 +245,6 @@ apply "$DIR"
 if [ "$before" = "$(cat "${FILES[@]/#/$DIR/}" | cksum)" ]; then
   echo "   pi, omp and OpenCode already match agent-models.txt"
 else
-  echo "   updated pi, omp and OpenCode from agent-models.txt (default: $(jq -r '.[0].model' <<<"$lineup"))"
+  echo "   updated pi, omp and OpenCode from agent-models.txt (default: magpie/$(jq -r '.[0].gateway' <<<"$lineup"))"
   echo "   OpenCode picks up the change after: opencode service restart"
 fi

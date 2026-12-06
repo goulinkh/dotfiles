@@ -1,0 +1,13 @@
+#!/bin/sh
+# Print this machine's magpie gateway key, which setup-magpie.sh store-key saved:
+# the Keychain on macOS; systemd-creds on Linux, or a mode-0600 file where
+# systemd-creds --user is unavailable. Claude Code (apiKeyHelper), pi and omp
+# ("!command" keys) run it for each request.
+if [ "$(uname -s)" = Darwin ]; then
+  exec security find-generic-password -s magpie-gateway-key -w
+fi
+if [ -f "$HOME/.config/credstore.encrypted/magpie-gateway-key" ]; then
+  exec systemd-creds --user decrypt --name=magpie-gateway-key \
+    "$HOME/.config/credstore.encrypted/magpie-gateway-key" -
+fi
+exec cat "$HOME/.config/credstore/magpie-gateway-key"

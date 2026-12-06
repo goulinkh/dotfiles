@@ -1,12 +1,12 @@
 setupVersion: 2
 enabledModels:
-  - openrouter/google/gemini-4-neon
-  - openrouter/anthropic/claude-opus-5.5
-  - anthropic/claude-fable-5-2
+  - magpie/openrouter/google/gemini-4-neon
+  - magpie/openrouter/anthropic/claude-opus-5.5
+  - magpie/claude/claude-fable-5-2
 modelRoles:
-  default: openrouter/google/gemini-4-neon:xhigh
-  opus: openrouter/anthropic/claude-opus-5.5:high
-  fable: anthropic/claude-fable-5-2:xhigh
+  default: magpie/openrouter/google/gemini-4-neon:xhigh
+  opus: magpie/openrouter/anthropic/claude-opus-5.5:high
+  fable: magpie/claude/claude-fable-5-2:xhigh
   smol: github-copilot/claude-sonnet-5:xhigh
 cycleOrder:
   - default

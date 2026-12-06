@@ -19,3 +19,32 @@ providers:
         compat:
           openRouterRouting:
             only: [google-vertex]
+  magpie:
+    baseUrl: http://thinklab.tailc2d9.ts.net:3425
+    api: anthropic-messages
+    apiKey: "!~/dotfiles/magpie/gateway-key"
+    models:
+      - id: openrouter/google/gemini-4-neon
+        reasoning: true
+        thinking:
+          mode: anthropic-adaptive
+          efforts: [low, medium, high, xhigh]
+        input: [text, image]
+        contextWindow: 256000
+        maxTokens: 128000
+      - id: openrouter/anthropic/claude-opus-5.5
+        reasoning: true
+        thinking:
+          mode: anthropic-adaptive
+          efforts: [low, medium, high, xhigh, max]
+        input: [text, image]
+        contextWindow: 256000
+        maxTokens: 128000
+      - id: claude/claude-fable-5-2
+        reasoning: true
+        thinking:
+          mode: anthropic-adaptive
+          efforts: [low, medium, high, xhigh, max]
+        input: [text, image]
+        contextWindow: 256000
+        maxTokens: 128000

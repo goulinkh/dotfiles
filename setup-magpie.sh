@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Claude Code on every machine goes through one magpie gateway on thinklab
-# (ANTHROPIC_BASE_URL and apiKeyHelper in .claude/settings.json). There, Claude
-# models run on thinklab's Claude login, and OpenRouter models on pi's OpenRouter
-# key, pinned to their agent-models.txt upstreams by
+# Claude Code, pi, omp and OpenCode on every machine go through one magpie
+# gateway on thinklab (.claude/settings.json; setup-agent-models.sh for the
+# others), each with this machine's key (magpie/gateway-key prints it). There,
+# Claude models run on thinklab's Claude login, and OpenRouter models on pi's
+# OpenRouter key, pinned to their agent-models.txt upstreams by
 # magpie/openrouter-pin.middleware.js.
 #
 # Usage:
@@ -35,7 +36,7 @@ CREDSTORE_PLAIN="$HOME/.config/credstore/$KEY_NAME"
 export MAGPIE_NO_STATS=1 DO_NOT_TRACK=1
 
 usage() {
-  sed -n '8,16p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
+  sed -n '9,17p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
   exit 2
 }
 
@@ -84,6 +85,23 @@ has_key() {
   esac
 }
 
+# OpenCode reads the gateway key from its own credentials (its background
+# service sees no shell variables). REPLACE=1 swaps in a reissued key. The
+# credential's id is fixed, so an import doesn't add a second one.
+OPENCODE_CRED=cred_magpiegateway0000000000000
+opencode_key() {
+  local oc="$HOME/.opencode/bin/opencode"
+  [ -x "$oc" ] && has_key || return 0
+  if "$oc" auth list </dev/null 2>/dev/null | grep -q '^magpie '; then
+    [ "${REPLACE:-0}" = 1 ] || return 0
+    "$oc" auth logout magpie "$OPENCODE_CRED" </dev/null >/dev/null 2>&1
+  fi
+  "$DIR/magpie/gateway-key" | jq -Rc --arg id "$OPENCODE_CRED" \
+    '[{id: $id, integrationID: "magpie", label: "magpie gateway", active: true, value: {type: "key", key: .}}]' \
+    | "$oc" auth import >/dev/null
+  echo "   gave OpenCode the gateway key"
+}
+
 store_key() {
   local key
   key="$(tr -d '[:space:]')"
@@ -105,6 +123,7 @@ store_key() {
       ;;
   esac
   echo "   saved the magpie gateway key"
+  REPLACE=1 opencode_key
 }
 
 # A random key for machine NAME, allowed Claude and the lineup's OpenRouter models.
@@ -161,6 +180,7 @@ case "${1:-}" in
 esac
 
 echo "==> magpie"
+opencode_key || echo "   couldn't give OpenCode the gateway key — re-run: ./setup-magpie.sh" >&2
 
 if ! on_gateway; then
   if has_key; then
@@ -189,7 +209,15 @@ if ! "$MAGPIE" providers 2>/dev/null | grep -qw openrouter; then
 fi
 "$MAGPIE" provider set openrouter anthropic=https://openrouter.ai/api >/dev/null
 for model in $(openrouter_models); do
+  "$MAGPIE" provider models openrouter "+${model#openrouter/}" >/dev/null
   "$MAGPIE" model api "$model" anthropic >/dev/null
+done
+
+# Every machine's key may use Claude and the lineup's OpenRouter models, so a
+# model added to agent-models.txt reaches every machine on the next sync.
+"$MAGPIE" gateway-key list 2>/dev/null | awk 'NR > 1 { print $1 }' | while read -r id; do
+  # shellcheck disable=SC2046
+  "$MAGPIE" gateway-key models "$id" 'claude/*' $(openrouter_models) >/dev/null
 done
 
 # The upstream pins.
@@ -224,6 +252,15 @@ elif [ "$restart" = 1 ]; then
   echo "   restarted the gateway service"
 fi
 systemctl --user is-active -q magpie || "$MAGPIE" daemon start >/dev/null
+
+# The web UI on the tailnet, over HTTPS: https://<this machine>:8443. It asks
+# for magpie's web key; `magpie daemon web` prints the link with it (don't run
+# `magpie daemon web on`, which rewrites the unit without MAGPIE_ADDR).
+if ! tailscale serve status 2>/dev/null | grep -qF "http://$web_addr"; then
+  tailscale serve --bg --https=8443 "http://$web_addr" >/dev/null
+  echo "   web UI on https://$(tailscale status --self --json | jq -r '.Self.DNSName | rtrimstr(".")'):8443"
+fi
+
 # The weekly update. A fixed PATH, so reruns from other shells leave the unit as
 # it is; mise's shims give it go.
 units="$HOME/.config/systemd/user"
