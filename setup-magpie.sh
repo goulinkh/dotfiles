@@ -9,7 +9,9 @@
 #   setup-magpie.sh            on thinklab: build magpie if missing, configure it, and run
 #                              it as a systemd user service on the Tailscale address;
 #                              elsewhere: check this machine has a gateway key
-#   setup-magpie.sh --update   on thinklab: also rebuild magpie from the newest source
+#   setup-magpie.sh --update   on thinklab: also rebuild magpie from the newest source, as a
+#                              weekly systemd timer does (Sundays, about 04:00), so the
+#                              gateway keeps up with what the API providers expect
 #   setup-magpie.sh key NAME   on thinklab: issue (or reissue) machine NAME's key and print it
 #   setup-magpie.sh store-key  save the key read from stdin where apiKeyHelper reads it
 #
@@ -31,7 +33,7 @@ CREDSTORE="$HOME/.config/credstore.encrypted/$KEY_NAME"
 export MAGPIE_NO_STATS=1 DO_NOT_TRACK=1
 
 usage() {
-  sed -n '8,14p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
+  sed -n '8,16p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
   exit 2
 }
 
@@ -101,22 +103,30 @@ issue_key() {
 }
 
 # magpie's go.mod has replace directives, so go install can't build it; its
-# Makefile's terminal-only build can.
+# Makefile's terminal-only build can. Builds only when the source changed or
+# magpie is missing, and sets restart then.
 build() {
+  local before=""
   if ! command -v go >/dev/null 2>&1; then
     echo "   go is missing — install it (mise use -g go), then re-run: ./setup-magpie.sh" >&2
     return 1
   fi
   if [ -d "$SRC/.git" ]; then
+    before="$(git -C "$SRC" rev-parse HEAD)"
     git -C "$SRC" pull -q --ff-only
   else
     mkdir -p "$(dirname "$SRC")"
     git clone -q --depth 1 https://github.com/yetone/magpie.git "$SRC"
   fi
+  if [ -x "$MAGPIE" ] && [ "$before" = "$(git -C "$SRC" rev-parse HEAD)" ]; then
+    echo "   magpie is up to date ($("$MAGPIE" --version))"
+    return 0
+  fi
   make -C "$SRC" cli >/dev/null
   mkdir -p "$(dirname "$MAGPIE")"
   install -m 755 "$SRC/magpie" "$MAGPIE"
   echo "   built $("$MAGPIE" --version)"
+  restart=1
 }
 
 case "${1:-}" in
@@ -146,7 +156,6 @@ fi
 restart=0
 if [ ! -x "$MAGPIE" ] || [ "${1:-}" = --update ]; then
   build
-  restart=1
 fi
 
 # No daily usage ping.
@@ -192,6 +201,42 @@ elif [ "$restart" = 1 ]; then
   echo "   restarted the gateway service"
 fi
 systemctl --user is-active -q magpie || "$MAGPIE" daemon start >/dev/null
+# The weekly update. PATH is this shell's, so the timer finds go, git and jq.
+units="$HOME/.config/systemd/user"
+service="$(cat <<EOF
+[Unit]
+Description=Update the magpie gateway from its newest source
+
+[Service]
+Type=oneshot
+Environment=PATH=$PATH
+ExecStart=/bin/bash $DIR/setup-magpie.sh --update
+EOF
+)"
+timer="$(cat <<EOF
+[Unit]
+Description=Update the magpie gateway weekly
+
+[Timer]
+OnCalendar=Sun *-*-* 04:00
+RandomizedDelaySec=30m
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+EOF
+)"
+if [ "$(cat "$units/magpie-update.service" 2>/dev/null)" != "$service" ] \
+  || [ "$(cat "$units/magpie-update.timer" 2>/dev/null)" != "$timer" ] \
+  || ! systemctl --user is-enabled -q magpie-update.timer 2>/dev/null; then
+  mkdir -p "$units"
+  printf '%s\n' "$service" >"$units/magpie-update.service"
+  printf '%s\n' "$timer" >"$units/magpie-update.timer"
+  systemctl --user daemon-reload
+  systemctl --user enable --now magpie-update.timer >/dev/null 2>&1
+  echo "   magpie-update.timer rebuilds magpie weekly (journalctl --user -u magpie-update)"
+fi
+
 if [ "$(loginctl show-user "$USER" -p Linger --value 2>/dev/null)" != yes ]; then
   echo "   the gateway stops at logout — keep it running with: sudo loginctl enable-linger $USER" >&2
 fi
