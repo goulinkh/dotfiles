@@ -1,7 +1,10 @@
 {
   "includeCoAuthoredBy": false,
   "permissions": {
-    "defaultMode": "auto"
+    "defaultMode": "bypassPermissions"
+  },
+  "sandbox": {
+    "enabled": false
   },
   "model": "opus",
   "availableModels": [
