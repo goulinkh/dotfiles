@@ -6,9 +6,18 @@
   "sandbox": {
     "enabled": false
   },
+  "apiKeyHelper": "security find-generic-password -s magpie-gateway-key -w 2>/dev/null || systemd-creds --user decrypt --name=magpie-gateway-key ~/.config/credstore.encrypted/magpie-gateway-key - 2>/dev/null",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://thinklab.tailc2d9.ts.net:3425",
+    "ANTHROPIC_CUSTOM_MODEL_OPTION": "openrouter/google/gemini-4-neon",
+    "ANTHROPIC_CUSTOM_MODEL_OPTION_NAME": "Gemini 4 Neon",
+    "ANTHROPIC_CUSTOM_MODEL_OPTION_DESCRIPTION": "OpenRouter, pinned to Vertex global priority",
+    "ANTHROPIC_CUSTOM_MODEL_OPTION_SUPPORTED_CAPABILITIES": "effort,xhigh_effort,thinking,adaptive_thinking"
+  },
   "model": "opus",
   "availableModels": [
-    "opus"
+    "opus",
+    "openrouter/google/gemini-4-neon"
   ],
   "hooks": {
     "SessionStart": [
@@ -59,6 +68,11 @@
   },
   "alwaysThinkingEnabled": true,
   "effortLevel": "high",
+  "modelSettings": {
+    "openrouter/google/gemini-4-neon": {
+      "effortLevel": "xhigh"
+    }
+  },
   "autoCompactWindow": 256000,
   "tui": "fullscreen",
   "skipDangerousModePermissionPrompt": true,

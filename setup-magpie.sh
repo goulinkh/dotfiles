@@ -1,0 +1,198 @@
+#!/usr/bin/env bash
+# Claude Code on every machine goes through one magpie gateway on thinklab
+# (ANTHROPIC_BASE_URL and apiKeyHelper in .claude/settings.json). There, Claude
+# models run on thinklab's Claude login, and OpenRouter models on pi's OpenRouter
+# key, pinned to their agent-models.txt upstreams by
+# magpie/openrouter-pin.middleware.js.
+#
+# Usage:
+#   setup-magpie.sh            on thinklab: build magpie if missing, configure it, and run
+#                              it as a systemd user service on the Tailscale address;
+#                              elsewhere: check this machine has a gateway key
+#   setup-magpie.sh --update   on thinklab: also rebuild magpie from the newest source
+#   setup-magpie.sh key NAME   on thinklab: issue (or reissue) machine NAME's key and print it
+#   setup-magpie.sh store-key  save the key read from stdin where apiKeyHelper reads it
+#
+# A new machine gets its key with:
+#   ssh thinklab dotfiles/setup-magpie.sh key "$(hostname -s)" | ./setup-magpie.sh store-key
+#
+# Safe to re-run; install.sh and sync.sh call it.
+set -euo pipefail
+
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+GATEWAY_HOST=thinklab
+PORT=3425
+MAGPIE="$HOME/.local/bin/magpie"
+SRC="$HOME/src/magpie"
+MIDDLEWARE_SRC="$DIR/magpie/openrouter-pin.middleware.js"
+MIDDLEWARE="$HOME/.config/magpie/middleware/openrouter-pin.middleware.js"
+KEY_NAME=magpie-gateway-key
+CREDSTORE="$HOME/.config/credstore.encrypted/$KEY_NAME"
+export MAGPIE_NO_STATS=1 DO_NOT_TRACK=1
+
+usage() {
+  sed -n '8,14p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
+  exit 2
+}
+
+on_gateway() { [ "$(hostname -s)" = "$GATEWAY_HOST" ]; }
+
+# The OpenRouter models in agent-models.txt, as magpie names them (openrouter/<id>).
+openrouter_models() {
+  awk '!/^[[:space:]]*(#|$)/ && $2 ~ /^openrouter\// { print $2 }' "$DIR/agent-models.txt"
+}
+
+# The middleware's options: {"<OpenRouter model id>": "<upstream>"}.
+openrouter_pins() {
+  awk '!/^[[:space:]]*(#|$)/ && $2 ~ /^openrouter\// && $4 != "-" { sub(/^openrouter\//, "", $2); print $2, $4 }' \
+    "$DIR/agent-models.txt" | jq -cRn '[inputs | split(" ") | {key: .[0], value: .[1]}] | from_entries'
+}
+
+# pi's OpenRouter key: a literal, an environment variable name, or "!command".
+openrouter_key() {
+  local spec
+  spec="$(jq -r '.openrouter.key // empty' "$HOME/.pi/agent/auth.json" 2>/dev/null)"
+  case "$spec" in
+    "") echo "   no OpenRouter key in ~/.pi/agent/auth.json — log in with pi, then re-run" >&2; return 1 ;;
+    !*) sh -c "${spec#!}" ;;
+    *)
+      if [[ "$spec" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] && [ -n "${!spec:-}" ]; then
+        printf '%s' "${!spec}"
+      else
+        printf '%s' "$spec"
+      fi
+      ;;
+  esac
+}
+
+has_key() {
+  case "$(uname -s)" in
+    Darwin) security find-generic-password -s "$KEY_NAME" >/dev/null 2>&1 ;;
+    *) [ -f "$CREDSTORE" ] ;;
+  esac
+}
+
+store_key() {
+  local key
+  key="$(tr -d '[:space:]')"
+  [ -n "$key" ] || { echo "   no key on stdin" >&2; exit 1; }
+  case "$(uname -s)" in
+    Darwin) security add-generic-password -U -a "$USER" -s "$KEY_NAME" -w "$key" ;;
+    *)
+      mkdir -p "$(dirname "$CREDSTORE")"
+      printf '%s' "$key" | systemd-creds --user encrypt --name="$KEY_NAME" - "$CREDSTORE"
+      ;;
+  esac
+  echo "   saved the magpie gateway key"
+}
+
+# A random key for machine NAME, allowed Claude and the lineup's OpenRouter models.
+# Reissuing one replaces the old key.
+issue_key() {
+  local name="$1" id key
+  "$MAGPIE" gateway-key list 2>/dev/null | awk -v n="$name" 'NR > 1 && $2 == n { f = 1 } END { exit !f }' \
+    || "$MAGPIE" gateway-key add "$name" >/dev/null
+  id="$("$MAGPIE" gateway-key list | awk -v n="$name" 'NR > 1 && $2 == n { print $1; exit }')"
+  key="$(openssl rand -hex 32)"
+  printf '%s' "$key" | "$MAGPIE" gateway-key rotate "$id" --key - >/dev/null
+  # shellcheck disable=SC2046
+  "$MAGPIE" gateway-key models "$id" 'claude/*' $(openrouter_models) >/dev/null
+  printf '%s\n' "$key"
+}
+
+# magpie's go.mod has replace directives, so go install can't build it; its
+# Makefile's terminal-only build can.
+build() {
+  if ! command -v go >/dev/null 2>&1; then
+    echo "   go is missing — install it (mise use -g go), then re-run: ./setup-magpie.sh" >&2
+    return 1
+  fi
+  if [ -d "$SRC/.git" ]; then
+    git -C "$SRC" pull -q --ff-only
+  else
+    mkdir -p "$(dirname "$SRC")"
+    git clone -q --depth 1 https://github.com/yetone/magpie.git "$SRC"
+  fi
+  make -C "$SRC" cli >/dev/null
+  mkdir -p "$(dirname "$MAGPIE")"
+  install -m 755 "$SRC/magpie" "$MAGPIE"
+  echo "   built $("$MAGPIE" --version)"
+}
+
+case "${1:-}" in
+  key)
+    on_gateway || { echo "run this on $GATEWAY_HOST" >&2; exit 1; }
+    [ -n "${2:-}" ] || usage
+    issue_key "$2"
+    exit 0
+    ;;
+  store-key) store_key; exit 0 ;;
+  "" | --update) ;;
+  *) usage ;;
+esac
+
+echo "==> magpie"
+
+if ! on_gateway; then
+  if has_key; then
+    echo "   Claude Code goes through magpie on $GATEWAY_HOST"
+  else
+    echo "   no gateway key, so Claude Code can't reach magpie on $GATEWAY_HOST — get one with:" >&2
+    echo "   ssh $GATEWAY_HOST dotfiles/setup-magpie.sh key $(hostname -s) | ~/dotfiles/setup-magpie.sh store-key" >&2
+  fi
+  exit 0
+fi
+
+restart=0
+if [ ! -x "$MAGPIE" ] || [ "${1:-}" = --update ]; then
+  build
+  restart=1
+fi
+
+# No daily usage ping.
+"$MAGPIE" settings set noStats on >/dev/null
+"$MAGPIE" settings set noUsageStats on >/dev/null
+
+# OpenRouter on its Anthropic-compatible API, so Claude Code's requests pass
+# through untranslated.
+if ! "$MAGPIE" providers 2>/dev/null | grep -qw openrouter; then
+  openrouter_key | "$MAGPIE" provider add openrouter - >/dev/null
+  echo "   added OpenRouter with pi's key"
+fi
+"$MAGPIE" provider set openrouter anthropic=https://openrouter.ai/api >/dev/null
+for model in $(openrouter_models); do
+  "$MAGPIE" model api "$model" anthropic >/dev/null
+done
+
+# The upstream pins.
+mkdir -p "$(dirname "$MIDDLEWARE")"
+if ! cmp -s "$MIDDLEWARE_SRC" "$MIDDLEWARE"; then
+  cp "$MIDDLEWARE_SRC" "$MIDDLEWARE"
+  restart=1
+fi
+"$MAGPIE" plugin list 2>/dev/null | grep -qF "$MIDDLEWARE" || "$MAGPIE" plugin add "$MIDDLEWARE" >/dev/null
+"$MAGPIE" plugin options "$MIDDLEWARE" "$(openrouter_pins)" >/dev/null
+
+# The gateway, on the Tailscale address only: other machines reach it, and
+# without a key they get 401.
+ip="$(tailscale ip -4 2>/dev/null | head -1)"
+if [ -z "$ip" ]; then
+  echo "   no Tailscale address — bring Tailscale up, then re-run: ./setup-magpie.sh" >&2
+  exit 1
+fi
+addr="$ip:$PORT"
+unit="$HOME/.config/systemd/user/magpie.service"
+if ! grep -qF "MAGPIE_ADDR=$addr" "$unit" 2>/dev/null; then
+  [ -f "$unit" ] && "$MAGPIE" daemon uninstall >/dev/null
+  MAGPIE_ADDR="$addr" "$MAGPIE" daemon install --no-web >/dev/null
+  echo "   gateway service on $addr"
+elif [ "$restart" = 1 ]; then
+  # Only on a change: a restart cuts off replies being streamed.
+  "$MAGPIE" daemon restart >/dev/null
+  echo "   restarted the gateway service"
+fi
+systemctl --user is-active -q magpie || "$MAGPIE" daemon start >/dev/null
+if [ "$(loginctl show-user "$USER" -p Linger --value 2>/dev/null)" != yes ]; then
+  echo "   the gateway stops at logout — keep it running with: sudo loginctl enable-linger $USER" >&2
+fi
+echo "   gateway on $addr, pins $(openrouter_pins)"
