@@ -65,6 +65,7 @@ FILES=(
   .config/zed/tasks.json
   .config/htop/htoprc
   .config/ghostty/config
+  .config/rex/zed-links.lua
   .copilot/settings.json
   .claude/settings.json
   .claude/skills/gohuman
