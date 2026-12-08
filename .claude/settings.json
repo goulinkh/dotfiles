@@ -15,8 +15,24 @@
   "availableModels": [
     "opus",
     "fable",
-    "openrouter/google/gemini-4-neon"
+    "openrouter/google/gemini-4-neon",
+    "group/gpt-6.2-sol",
+    "group/gpt-6.2-astra"
   ],
+  "modelPicker": {
+    "options": [
+      {
+        "model": "group/gpt-6.2-sol",
+        "label": "GPT-6.2 Sol",
+        "description": "ChatGPT subscription, then OpenRouter"
+      },
+      {
+        "model": "group/gpt-6.2-astra",
+        "label": "GPT-6.2 Astra",
+        "description": "ChatGPT subscription, then OpenRouter"
+      }
+    ]
+  },
   "hooks": {
     "SessionStart": [
       {

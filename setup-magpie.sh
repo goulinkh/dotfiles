@@ -53,6 +53,22 @@ openrouter_pins() {
     "$DIR/agent-models.txt" | jq -cRn '[inputs | split(" ") | {key: .[0], value: .[1]}] | from_entries'
 }
 
+# Routing groups Claude Code offers in /model as group/<id> (.claude/settings.json):
+# the id, then its models in the order magpie tries them. A model's turn stays
+# on the model that began it.
+ROUTING_GROUPS=(
+  "gpt-6.2-sol codex/gpt-6.2-sol openrouter/openai/gpt-6.2-sol"
+  "gpt-6.2-astra codex/gpt-6.2-astra openrouter/openai/gpt-6.2-astra"
+)
+
+# What every machine's key may use: Claude, the lineup's OpenRouter models, and the groups.
+key_models() {
+  local g
+  echo 'claude/*'
+  openrouter_models
+  for g in "${ROUTING_GROUPS[@]}"; do echo "group/${g%% *}"; done
+}
+
 # pi's OpenRouter key: a literal, an environment variable name, or "!command".
 openrouter_key() {
   local spec
@@ -126,8 +142,7 @@ store_key() {
   REPLACE=1 opencode_key
 }
 
-# A random key for machine NAME, allowed Claude and the lineup's OpenRouter models.
-# Reissuing one replaces the old key.
+# A random key for machine NAME, allowed key_models. Reissuing one replaces the old key.
 issue_key() {
   local name="$1" id key
   "$MAGPIE" gateway-key list 2>/dev/null | awk -v n="$name" 'NR > 1 && $2 == n { f = 1 } END { exit !f }' \
@@ -136,7 +151,7 @@ issue_key() {
   key="$(openssl rand -hex 32)"
   printf '%s' "$key" | "$MAGPIE" gateway-key rotate "$id" --key - >/dev/null
   # shellcheck disable=SC2046
-  "$MAGPIE" gateway-key models "$id" 'claude/*' $(openrouter_models) >/dev/null
+  "$MAGPIE" gateway-key models "$id" $(key_models) >/dev/null
   printf '%s\n' "$key"
 }
 
@@ -213,11 +228,28 @@ for model in $(openrouter_models); do
   "$MAGPIE" model api "$model" anthropic >/dev/null
 done
 
-# Every machine's key may use Claude and the lineup's OpenRouter models, so a
-# model added to agent-models.txt reaches every machine on the next sync.
+# The routing groups, (re)made only when missing or changed. Their OpenRouter
+# models must be offered on OpenRouter first.
+for g in "${ROUTING_GROUPS[@]}"; do
+  read -r gid members <<<"$g"
+  for model in $members; do
+    case "$model" in
+      openrouter/*) "$MAGPIE" provider models openrouter "+${model#openrouter/}" >/dev/null ;;
+    esac
+  done
+  # magpie groups lists one as: <name> group/<id> order · stays turn <m1> → <m2>
+  have="$("$MAGPIE" groups 2>/dev/null | awk -v g="group/$gid" '$2 == g { $1 = $2 = ""; sub(/^ +/, ""); print; exit }')"
+  if [ "$have" != "order · stays turn ${members// / → }" ]; then
+    "$MAGPIE" group add "$gid" "models=${members// /,}" routing=order stays=turn >/dev/null
+    echo "   group/$gid: ${members// / → }"
+  fi
+done
+
+# Every machine's key may use key_models, so a model added to agent-models.txt
+# or a group added above reaches every machine on the next sync.
 "$MAGPIE" gateway-key list 2>/dev/null | awk 'NR > 1 { print $1 }' | while read -r id; do
   # shellcheck disable=SC2046
-  "$MAGPIE" gateway-key models "$id" 'claude/*' $(openrouter_models) >/dev/null
+  "$MAGPIE" gateway-key models "$id" $(key_models) >/dev/null
 done
 
 # The upstream pins.
