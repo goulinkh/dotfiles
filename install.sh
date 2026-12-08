@@ -58,7 +58,7 @@ bash "$DIR/setup-vscode.sh" || echo "   vscode linking failed — re-run: ./setu
 # Ghostty, iTerm2, Rex, and GNOME Terminal fonts.
 bash "$DIR/setup-terminals.sh" || echo "   terminal font setup failed — re-run: ./setup-terminals.sh" >&2
 
-# Open file links clicked in Rex panes in Zed, on machines with a Rex server.
+# Open files clicked in Rex panes in Zed.
 bash "$DIR/setup-rex-links.sh" || echo "   rex link setup failed — re-run: ./setup-rex-links.sh" >&2
 
 # Remove what Pi's dropped add-ons left on this machine.
