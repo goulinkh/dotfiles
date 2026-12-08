@@ -108,7 +108,7 @@ OPENCODE_CRED=cred_magpiegateway0000000000000
 opencode_key() {
   local oc="$HOME/.opencode/bin/opencode"
   [ -x "$oc" ] && has_key || return 0
-  if "$oc" auth list </dev/null 2>/dev/null | grep -q '^magpie '; then
+  if "$oc" auth list </dev/null 2>/dev/null | grep '^magpie ' >/dev/null; then
     [ "${REPLACE:-0}" = 1 ] || return 0
     "$oc" auth logout magpie "$OPENCODE_CRED" </dev/null >/dev/null 2>&1
   fi
@@ -147,7 +147,7 @@ issue_key() {
   local name="$1" id key
   "$MAGPIE" gateway-key list 2>/dev/null | awk -v n="$name" 'NR > 1 && $2 == n { f = 1 } END { exit !f }' \
     || "$MAGPIE" gateway-key add "$name" >/dev/null
-  id="$("$MAGPIE" gateway-key list | awk -v n="$name" 'NR > 1 && $2 == n { print $1; exit }')"
+  id="$("$MAGPIE" gateway-key list | awk -v n="$name" 'NR > 1 && $2 == n && !done { print $1; done = 1 }')"
   key="$(openssl rand -hex 32)"
   printf '%s' "$key" | "$MAGPIE" gateway-key rotate "$id" --key - >/dev/null
   # shellcheck disable=SC2046
@@ -218,7 +218,7 @@ fi
 
 # OpenRouter on its Anthropic-compatible API, so Claude Code's requests pass
 # through untranslated.
-if ! "$MAGPIE" providers 2>/dev/null | grep -qw openrouter; then
+if ! "$MAGPIE" providers 2>/dev/null | grep -w openrouter >/dev/null; then
   openrouter_key | "$MAGPIE" provider add openrouter - >/dev/null
   echo "   added OpenRouter with pi's key"
 fi
@@ -238,7 +238,7 @@ for g in "${ROUTING_GROUPS[@]}"; do
     esac
   done
   # magpie groups lists one as: <name> group/<id> order · stays turn <m1> → <m2>
-  have="$("$MAGPIE" groups 2>/dev/null | awk -v g="group/$gid" '$2 == g { $1 = $2 = ""; sub(/^ +/, ""); print; exit }')"
+  have="$("$MAGPIE" groups 2>/dev/null | awk -v g="group/$gid" '$2 == g && !done { $1 = $2 = ""; sub(/^ +/, ""); print; done = 1 }')"
   if [ "$have" != "order · stays turn ${members// / → }" ]; then
     "$MAGPIE" group add "$gid" "models=${members// /,}" routing=order stays=turn >/dev/null
     echo "   group/$gid: ${members// / → }"
@@ -258,7 +258,7 @@ if ! cmp -s "$MIDDLEWARE_SRC" "$MIDDLEWARE"; then
   cp "$MIDDLEWARE_SRC" "$MIDDLEWARE"
   restart=1
 fi
-"$MAGPIE" plugin list 2>/dev/null | grep -qF "$MIDDLEWARE" || "$MAGPIE" plugin add "$MIDDLEWARE" >/dev/null
+"$MAGPIE" plugin list 2>/dev/null | grep -F "$MIDDLEWARE" >/dev/null || "$MAGPIE" plugin add "$MIDDLEWARE" >/dev/null
 "$MAGPIE" plugin options "$MIDDLEWARE" "$(openrouter_pins)" >/dev/null
 
 # The gateway on the Tailscale address only (other machines reach it, and
@@ -288,7 +288,7 @@ systemctl --user is-active -q magpie || "$MAGPIE" daemon start >/dev/null
 # The web UI on the tailnet, over HTTPS: https://<this machine>:8443. It asks
 # for magpie's web key; `magpie daemon web` prints the link with it (don't run
 # `magpie daemon web on`, which rewrites the unit without MAGPIE_ADDR).
-if ! tailscale serve status 2>/dev/null | grep -qF "http://$web_addr"; then
+if ! tailscale serve status 2>/dev/null | grep -F "http://$web_addr" >/dev/null; then
   tailscale serve --bg --https=8443 "http://$web_addr" >/dev/null
   echo "   web UI on https://$(tailscale status --self --json | jq -r '.Self.DNSName | rtrimstr(".")'):8443"
 fi
