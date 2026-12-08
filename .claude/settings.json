@@ -17,7 +17,8 @@
     "fable",
     "openrouter/google/gemini-4-neon",
     "group/gpt-6.2-sol",
-    "group/gpt-6.2-astra"
+    "group/gpt-6.2-astra",
+    "group/gpt-6-luna"
   ],
   "modelPicker": {
     "options": [

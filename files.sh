@@ -72,6 +72,7 @@ FILES=(
   .claude/skills/explain
   .claude/skills/review
   .claude/CLAUDE.md
+  .claude/agents/explorer.md
   .claude/hooks
   .claude/memory-vault
 )

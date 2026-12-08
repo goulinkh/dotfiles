@@ -53,12 +53,14 @@ openrouter_pins() {
     "$DIR/agent-models.txt" | jq -cRn '[inputs | split(" ") | {key: .[0], value: .[1]}] | from_entries'
 }
 
-# Routing groups Claude Code offers in /model as group/<id> (.claude/settings.json):
-# the id, then its models in the order magpie tries them. A model's turn stays
-# on the model that began it.
+# Routing groups Claude Code uses as group/<id>: Sol and Astra in /model
+# (.claude/settings.json), Luna for the explorer agent (.claude/agents/explorer.md).
+# Each is the id, then its models in the order magpie tries them. A model's turn
+# stays on the model that began it.
 ROUTING_GROUPS=(
   "gpt-6.2-sol codex/gpt-6.2-sol openrouter/openai/gpt-6.2-sol"
   "gpt-6.2-astra codex/gpt-6.2-astra openrouter/openai/gpt-6.2-astra"
+  "gpt-6-luna codex/gpt-6-luna claude/claude-haiku-5-5"
 )
 
 # What every machine's key may use: Claude, the lineup's OpenRouter models, and the groups.
