@@ -11,7 +11,7 @@
   "permissions": {
     "defaultMode": "bypassPermissions"
   },
-  "model": "opus",
+  "model": "claude-fable-5-2[1m]",
   "availableModels": [
     "opus",
     "fable",
