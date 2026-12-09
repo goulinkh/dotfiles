@@ -45,6 +45,9 @@ bash "$DIR/common.sh"
 # Rex server (apt package + personal server unit); updates an existing install.
 bash "$DIR/rex.sh"
 
+# Google Cloud CLI: Homebrew cask on macOS, mise on Linux.
+bash "$DIR/gcloud.sh"
+
 # OpenCode v2, configured by setup-opencode.sh.
 bash "$DIR/opencode.sh"
 

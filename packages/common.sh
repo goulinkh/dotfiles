@@ -18,7 +18,6 @@ mise use -g kubectl@latest
 mise use -g terraform@latest
 mise use -g vault@latest
 mise use -g just@latest
-mise use -g gcloud@594.0.1
 mise use -g github:ajeetdsouza/zoxide@latest
 mise use -g github:lsd-rs/lsd@latest
 # Clean up legacy ubi backend entries left in global config before the backend was removed.

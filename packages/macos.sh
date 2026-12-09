@@ -15,6 +15,9 @@ brew install fzf bat neovim jq mise gh tmux
 # Shared global runtimes/CLIs via mise.
 bash "$DIR/common.sh"
 
+# Google Cloud CLI: Homebrew cask on macOS, mise on Linux.
+bash "$DIR/gcloud.sh"
+
 # OpenCode v2, configured by setup-opencode.sh.
 bash "$DIR/opencode.sh"
 

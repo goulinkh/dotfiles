@@ -83,6 +83,12 @@ if ! bash "$DIR/rex.sh" --update; then
   failures=$((failures + 1))
 fi
 
+# gcloud: installed where missing (Homebrew on macOS, mise on Linux).
+if ! bash "$DIR/gcloud.sh"; then
+  echo "   failed: packages/gcloud.sh" >&2
+  failures=$((failures + 1))
+fi
+
 # OpenCode: installed where missing, otherwise updated.
 if ! bash "$DIR/opencode.sh"; then
   echo "   failed: packages/opencode.sh" >&2

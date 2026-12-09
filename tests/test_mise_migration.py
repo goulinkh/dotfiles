@@ -23,7 +23,7 @@ class MiseMigrationTests(unittest.TestCase):
         self.packages.mkdir()
         shutil.copy2(ROOT / "packages/update.sh", self.packages)
         shutil.copy2(ROOT / "packages/common.sh", self.packages)
-        for name in ("rex.sh", "opencode.sh", "claude-code.sh", "terminal-browser.sh", "maple-mono.sh"):
+        for name in ("rex.sh", "gcloud.sh", "opencode.sh", "claude-code.sh", "terminal-browser.sh", "maple-mono.sh"):
             (self.packages / name).write_text("#!/bin/sh\nexit 0\n")
         self.env = {
             **os.environ,
