@@ -28,6 +28,12 @@ case "$(uname -s)" in
     if command -v apt-get >/dev/null 2>&1; then
       run_update "Updating apt metadata" sudo apt-get update -qq
       run_update "Upgrading apt packages" sudo apt-get upgrade -y
+    elif command -v omarchy-update >/dev/null 2>&1; then
+      # omarchy-update also snapshots the system and runs Omarchy's migrations,
+      # which a bare pacman -Syu would skip.
+      echo "==> System packages: run omarchy-update (it upgrades pacman and AUR packages)"
+    elif command -v pacman >/dev/null 2>&1; then
+      run_update "Upgrading pacman packages" sudo pacman -Syu --noconfirm
     fi
     ;;
 esac
@@ -48,7 +54,8 @@ migrate_mise_ubi_tools() {
 # mise.run installs into ~/.local/bin, which may not be on PATH in a fresh shell.
 export PATH="$HOME/.local/bin:$PATH"
 if command -v mise >/dev/null 2>&1; then
-  if [ "$(uname -s)" = "Linux" ]; then
+  # Only the mise.run copy updates itself; pacman updates Arch's /usr/bin/mise.
+  if [ "$(uname -s)" = "Linux" ] && [ "$(command -v mise)" = "$HOME/.local/bin/mise" ]; then
     run_update "Updating mise" mise self-update --yes
   fi
   if mise config get -g 'tools."ubi:ajeetdsouza/zoxide"' >/dev/null 2>&1 ||
@@ -67,7 +74,12 @@ if command -v bun >/dev/null 2>&1; then
 fi
 
 if command -v pi >/dev/null 2>&1; then
-  run_update "Updating Pi" pi update self
+  # Omarchy installs Pi as a pacman package, which omarchy-update upgrades.
+  if command -v pacman >/dev/null 2>&1 && pacman -Qqo "$(command -v pi)" >/dev/null 2>&1; then
+    echo "==> Pi: updated by pacman ($(pacman -Qqo "$(command -v pi)"))"
+  else
+    run_update "Updating Pi" pi update self
+  fi
   run_update "Updating Pi extensions" pi update --extensions
 fi
 

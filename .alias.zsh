@@ -115,7 +115,13 @@ alias dotsync="$HOME/dotfiles/sync.sh"
 function dotpkg() {
   case "$(uname -s)" in
     Darwin) "$HOME/dotfiles/packages/macos.sh" ;;
-    Linux)  "$HOME/dotfiles/packages/ubuntu.sh" ;;
+    Linux)
+      if (( $+commands[pacman] )); then
+        "$HOME/dotfiles/packages/arch.sh"
+      else
+        "$HOME/dotfiles/packages/ubuntu.sh"
+      fi
+      ;;
     *)      echo "unknown OS: $(uname -s)" >&2 ; return 1 ;;
   esac
 }

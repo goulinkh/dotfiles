@@ -1,6 +1,10 @@
 # Dotfiles symlinked into $HOME by install.sh and sync.sh.
 # Single source of truth — edit here, both scripts pick it up.
 
+# Omarchy (Arch + Hyprland) keeps its scripts and defaults in /usr/share/omarchy
+# (~/.local/share/omarchy on older installs).
+is_omarchy() { [ -d /usr/share/omarchy ] || [ -d "$HOME/.local/share/omarchy" ]; }
+
 FILES=(
   .zshenv
   .zshrc
@@ -64,7 +68,6 @@ FILES=(
   .config/zed/AGENTS.md
   .config/zed/tasks.json
   .config/htop/htoprc
-  .config/ghostty/config
   .config/rex/zed-links.lua
   .copilot/settings.json
   .claude/settings.json
@@ -77,3 +80,12 @@ FILES=(
   .claude/hooks
   .claude/memory-vault
 )
+
+if is_omarchy; then
+  # Personal Hyprland keybindings, loaded after Omarchy's defaults.
+  FILES+=(.config/hypr/bindings.lua)
+else
+  # Omarchy writes its own Ghostty config, which pulls in the current theme
+  # and the fixes Ghostty needs under Hyprland, so ours is linked elsewhere.
+  FILES+=(.config/ghostty/config)
+fi

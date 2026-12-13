@@ -3,7 +3,7 @@
 # (no manual `terminal-browser setup` needed).
 #
 #   macOS  Homebrew cask (`brew install --cask terminal-browser`)
-#   Linux  Electron libraries via apt where available, then the official installer
+#   Linux  Electron libraries via apt or pacman, then the official installer
 set -euo pipefail
 
 export PATH="$HOME/.local/bin:$PATH"
@@ -36,6 +36,19 @@ install_apt_runtime() {
   sudo apt-get install -y --no-install-recommends "${packages[@]}"
 }
 
+install_pacman_runtime() {
+  command -v pacman >/dev/null 2>&1 || return 0
+
+  # GTK pulls in ATK, AT-SPI, Cairo, and Pango; mesa provides libgbm and
+  # systemd-libs libudev.
+  local -a packages=(gtk3 libcups alsa-lib libxdamage mesa nss systemd-libs)
+  # pacman -T prints the ones that aren't installed.
+  pacman -T "${packages[@]}" >/dev/null && return 0
+
+  echo "==> Installing terminal-browser runtime libraries (sudo)"
+  sudo pacman -S --needed --noconfirm "${packages[@]}"
+}
+
 os="$(uname -s)"
 case "$os" in
   Darwin)
@@ -55,6 +68,7 @@ case "$os" in
     ;;
   Linux)
     install_apt_runtime
+    install_pacman_runtime
     if command -v terminal-browser >/dev/null 2>&1; then
       echo "==> Updating terminal-browser"
       TERMINAL_BROWSER_SKIP_SETUP=1 terminal-browser upgrade </dev/null

@@ -1,6 +1,7 @@
 # dotfiles
 
-Personal configuration and machine bootstrap for macOS and Ubuntu.
+Personal configuration and machine bootstrap for macOS, Ubuntu, and Arch
+(including [Omarchy](https://omarchy.org)).
 
 ## Setup
 
@@ -29,6 +30,14 @@ logic. Keep tool inventories and configuration details in those files rather
 than duplicating them here. [agent-models.txt](agent-models.txt) sets the
 models pi, omp and OpenCode use. OpenCode's setup is described in
 [.config/opencode/README.md](.config/opencode/README.md).
+
+## Omarchy
+
+On Omarchy, the installer leaves Omarchy's own terminal configs alone (its
+theme switcher rewrites them) and links
+[.config/hypr/bindings.lua](.config/hypr/bindings.lua) for personal Hyprland
+keybindings. [packages/omarchy.sh](packages/omarchy.sh) installs the desktop
+apps. System packages are upgraded by `omarchy-update`, not `dotsync`.
 
 ## Local settings
 

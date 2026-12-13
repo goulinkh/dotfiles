@@ -2,6 +2,12 @@
 # Docs: https://github.com/romkatv/zsh4humans
 
 : ${ZDOTDIR:=~}
+
+# Omarchy: OMARCHY_PATH and its PATH order (mise shims, agent account wrappers,
+# ~/.local/bin), which Omarchy's .bashrc sets up for every bash, scripts too.
+[[ -r /usr/share/omarchy/default/bash/env-bootstrap ]] &&
+  emulate sh -c '. /usr/share/omarchy/default/bash/env-bootstrap'
+
 [[ -o interactive ]] || return
 
 Z4H_URL="https://raw.githubusercontent.com/romkatv/zsh4humans/v5"

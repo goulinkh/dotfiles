@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Shared global tool setup via mise (macOS + Ubuntu). Idempotent.
-# Requires mise on PATH (installed by packages/macos.sh or ubuntu.sh).
+# Shared global tool setup via mise (macOS + Linux). Idempotent.
+# Requires mise on PATH (installed by packages/macos.sh, ubuntu.sh or arch.sh).
 set -euo pipefail
 
 # mise installed via mise.run lands in ~/.local/bin, maybe not yet on PATH.

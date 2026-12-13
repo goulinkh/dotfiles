@@ -7,8 +7,13 @@ zstyle ':z4h:'                auto-update-days '28'
 # Don't prompt to change login shell — install.sh runs chsh.
 zstyle ':z4h:'                chsh             'no'
 
-# Keyboard type: 'mac' or 'pc'.
-zstyle ':z4h:bindkey'         keyboard         'mac'
+# Keyboard type: 'mac' or 'pc'. 'pc' at an Omarchy laptop's own keyboard;
+# 'mac' elsewhere, including SSH sessions typed from the Mac.
+if [[ -d /usr/share/omarchy && -z $SSH_CONNECTION ]]; then
+  zstyle ':z4h:bindkey'       keyboard         'pc'
+else
+  zstyle ':z4h:bindkey'       keyboard         'mac'
+fi
 
 # Semantic terminal integration.
 zstyle ':z4h:'                term-shell-integration 'yes'
@@ -39,17 +44,21 @@ z4h load ohmyzsh/ohmyzsh/plugins/git
 z4h load ohmyzsh/ohmyzsh/plugins/aws
 
 # --- PATH ---
+if [[ $OSTYPE == darwin* ]]; then
+  export PNPM_HOME="$HOME/Library/pnpm"
+else
+  export PNPM_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/pnpm"
+fi
 path=(
   ~/.local/bin
   ~/.npm-global/bin
   ~/go/bin
   "$HOME/.bun/bin"
   "${KREW_ROOT:-$HOME/.krew}/bin"
-  "/Users/goulin/Library/pnpm"
+  "$PNPM_HOME"
   "$HOME/.opencode/bin"
   $path
 )
-export PNPM_HOME="/Users/goulin/Library/pnpm"
 export BUN_INSTALL="$HOME/.bun"
 
 # --- env ---

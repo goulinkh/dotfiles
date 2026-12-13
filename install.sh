@@ -37,7 +37,8 @@ fi
 if [ "${SKIP_PACKAGES:-0}" != "1" ]; then
   case "$(uname -s)" in
     Darwin) pkg=macos ;;
-    Linux)  pkg=ubuntu ;;
+    # Arch and Omarchy use pacman; other Linux machines get the apt script.
+    Linux)  if command -v pacman >/dev/null 2>&1; then pkg=arch; else pkg=ubuntu; fi ;;
     *)      pkg="" ; echo "==> Unknown OS $(uname -s) — skipping packages" >&2 ;;
   esac
   if [ -n "$pkg" ]; then
