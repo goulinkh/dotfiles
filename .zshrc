@@ -128,7 +128,7 @@ z4h source ~/.vpn.zsh
 z4h source ~/.proj.zsh
 
 # --- machine-local secrets & overrides (NOT in git) ---
+# Keep this last, and add nothing after it that can fail: `z4h update` checks
+# that an interactive zsh starts with status 0. (Bun's completions are loaded
+# under "tool init" above.)
 z4h source ~/.zsh.local
-
-# bun completions
-[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
