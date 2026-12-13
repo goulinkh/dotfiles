@@ -81,10 +81,9 @@ FILES=(
   .claude/memory-vault
 )
 
-if is_omarchy; then
-  # Personal Hyprland keybindings, loaded after Omarchy's defaults.
-  FILES+=(.config/hypr/bindings.lua)
-else
+# On Omarchy, .config/hypr/bindings.lua is loaded by setup-hypr.sh through a
+# loader, not linked: a symlink breaks Hyprland whenever the repo is missing.
+if ! is_omarchy; then
   # Omarchy writes its own Ghostty config, which pulls in the current theme
   # and the fixes Ghostty needs under Hyprland, so ours is linked elsewhere.
   FILES+=(.config/ghostty/config)

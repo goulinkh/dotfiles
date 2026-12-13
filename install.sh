@@ -59,6 +59,9 @@ bash "$DIR/setup-vscode.sh" || echo "   vscode linking failed — re-run: ./setu
 # Ghostty, iTerm2, Rex, and GNOME Terminal fonts.
 bash "$DIR/setup-terminals.sh" || echo "   terminal font setup failed — re-run: ./setup-terminals.sh" >&2
 
+# Omarchy: load personal Hyprland keybindings through a loader (not a symlink).
+bash "$DIR/setup-hypr.sh" || echo "   hyprland bindings setup failed — re-run: ./setup-hypr.sh" >&2
+
 # Open files clicked in Rex panes in Zed.
 bash "$DIR/setup-rex-links.sh" || echo "   rex link setup failed — re-run: ./setup-rex-links.sh" >&2
 

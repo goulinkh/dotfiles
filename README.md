@@ -34,9 +34,12 @@ models pi, omp and OpenCode use. OpenCode's setup is described in
 ## Omarchy
 
 On Omarchy, the installer leaves Omarchy's own terminal configs alone (its
-theme switcher rewrites them) and links
+theme switcher rewrites them) and loads
 [.config/hypr/bindings.lua](.config/hypr/bindings.lua) for personal Hyprland
-keybindings. [packages/omarchy.sh](packages/omarchy.sh) installs the desktop
+keybindings. [setup-hypr.sh](setup-hypr.sh) writes a small loader to
+`~/.config/hypr/bindings.lua` instead of a symlink, so Hyprland keeps working
+when the repo is missing or mid-pull; run it (or `dotsync`) after editing the
+bindings to reload Hyprland. [packages/omarchy.sh](packages/omarchy.sh) installs the desktop
 apps. System packages are upgraded by `omarchy-update`, not `dotsync`.
 
 ## Local settings
