@@ -74,7 +74,7 @@ bash "$DIR/setup-agent-models.sh" || echo "   agent model setup failed — re-ru
 # Claude memory vault: clone, memory folder links, background sync timer.
 bash "$DIR/setup-claude-memory.sh" || echo "   claude memory vault setup failed — re-run: ./setup-claude-memory.sh" >&2
 
-# Claude Code goes through the magpie gateway on thinklab; run it there, check the key elsewhere.
+# pi, omp and OpenCode go through the magpie gateway on thinklab; run it there, check the key elsewhere.
 bash "$DIR/setup-magpie.sh" || echo "   magpie setup failed — re-run: ./setup-magpie.sh" >&2
 
 # OpenCode: TUI settings, Rex theme, and credentials copied from Pi.

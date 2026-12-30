@@ -30,7 +30,7 @@ bash "$DIR/gcloud.sh"
 # OpenCode v2, configured by setup-opencode.sh.
 bash "$DIR/opencode.sh"
 
-# Claude Code, which reaches its models through magpie (setup-magpie.sh).
+# Claude Code, on this machine's own Claude login (not magpie).
 bash "$DIR/claude-code.sh"
 
 # terminal-browser and its agent skills.

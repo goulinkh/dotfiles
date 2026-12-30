@@ -1,8 +1,8 @@
 #!/bin/sh
 # Print this machine's magpie gateway key, which setup-magpie.sh store-key saved:
 # the Keychain on macOS; systemd-creds on Linux, or a mode-0600 file where
-# systemd-creds --user is unavailable. Claude Code (apiKeyHelper), pi and omp
-# ("!command" keys) run it for each request.
+# systemd-creds --user is unavailable. pi and omp ("!command" keys) run it for
+# each request.
 if [ "$(uname -s)" = Darwin ]; then
   exec security find-generic-password -s magpie-gateway-key -w
 fi

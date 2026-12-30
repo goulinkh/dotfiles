@@ -1,7 +1,7 @@
 ---
 name: explorer
-description: Fast, read-only reader on GPT-6 Luna. Use it to go through code, logs, large files or many files and bring back a summary with the facts, paths and line numbers that matter, so you can decide and act on that instead of reading everything yourself. Give it the question to answer and where to look. It doesn't edit anything or judge the code.
-model: group/gpt-6-luna
+description: Fast, read-only reader on Claude Haiku 5.5. Use it to go through code, logs, large files or many files and bring back a summary with the facts, paths and line numbers that matter, so you can decide and act on that instead of reading everything yourself. Give it the question to answer and where to look. It doesn't edit anything or judge the code.
+model: haiku
 effort: low
 tools: Read, Bash
 ---

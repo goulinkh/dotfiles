@@ -2,7 +2,7 @@ NEVER create commits or push commits to a remote (including through CLI wrappers
 
 ## Exploration: read with `explorer`, act yourself
 
-The `explorer` agent is a fast, read-only reader on GPT-6 Luna (falling back to Claude Haiku 5.5). Hand it the reading so that your own context holds conclusions, not file dumps. This is the user's standing preference, and it outweighs the general advice to do small searches yourself:
+The `explorer` agent is a fast, read-only reader on Claude Haiku 5.5. Hand it the reading so that your own context holds conclusions, not file dumps. This is the user's standing preference, and it outweighs the general advice to do small searches yourself:
 
 - **Delegate** whenever answering means reading more than about three files, any file over about 500 lines, a log, a long diff, or a codebase you haven't read yet in this session: "where is X handled", "how does Y flow from A to B", "survey how every tool here is configured", "summarise this 5,000-line log around the failure".
 - **Brief it like a colleague:** the question to answer, where to look, what you already know or ruled out, and what the report should hold (paths with line numbers, the exact values or quotes you'll rely on).

@@ -3,8 +3,7 @@
 # dotsync (through packages/update.sh) both run this. It uses the native
 # installer, which puts claude in ~/.local/bin (on PATH through .zshrc).
 #
-# No login is needed: .claude/settings.json sends Claude Code through the magpie
-# gateway on thinklab (setup-magpie.sh), with this machine's gateway key.
+# It runs on this machine's own Claude login: `claude auth login` once per machine.
 set -euo pipefail
 
 BIN="$HOME/.local/bin/claude"

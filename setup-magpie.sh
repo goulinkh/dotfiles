@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Claude Code, pi, omp and OpenCode on every machine go through one magpie
-# gateway on thinklab (.claude/settings.json; setup-agent-models.sh for the
-# others), each with this machine's key (magpie/gateway-key prints it). There,
-# Claude models run on thinklab's Claude login, and OpenRouter models on pi's
-# OpenRouter key, pinned to their agent-models.txt upstreams by
-# magpie/openrouter-pin.middleware.js.
+# pi, omp and OpenCode on every machine go through one magpie gateway on
+# thinklab (setup-agent-models.sh), each with this machine's key
+# (magpie/gateway-key prints it). There, Claude models run on thinklab's Claude
+# login, and OpenRouter models on pi's OpenRouter key, pinned to their
+# agent-models.txt upstreams by magpie/openrouter-pin.middleware.js. Claude Code
+# doesn't use the gateway: it runs on each machine's own Claude login.
 #
 # Usage:
 #   setup-magpie.sh            on thinklab: build magpie if missing, configure it, and run
@@ -14,7 +14,7 @@
 #                              weekly systemd timer does (Sundays, about 04:00), so the
 #                              gateway keeps up with what the API providers expect
 #   setup-magpie.sh key NAME   on thinklab: issue (or reissue) machine NAME's key and print it
-#   setup-magpie.sh store-key  save the key read from stdin where apiKeyHelper reads it
+#   setup-magpie.sh store-key  save the key read from stdin where magpie/gateway-key reads it
 #
 # A new machine gets its key with:
 #   ssh thinklab dotfiles/setup-magpie.sh key "$(hostname -s)" | ./setup-magpie.sh store-key
@@ -53,22 +53,10 @@ openrouter_pins() {
     "$DIR/agent-models.txt" | jq -cRn '[inputs | split(" ") | {key: .[0], value: .[1]}] | from_entries'
 }
 
-# Routing groups Claude Code uses as group/<id>: Sol and Astra in /model
-# (.claude/settings.json), Luna for the explorer agent (.claude/agents/explorer.md).
-# Each is the id, then its models in the order magpie tries them. A model's turn
-# stays on the model that began it.
-ROUTING_GROUPS=(
-  "gpt-6.2-sol codex/gpt-6.2-sol openrouter/openai/gpt-6.2-sol"
-  "gpt-6.2-astra codex/gpt-6.2-astra openrouter/openai/gpt-6.2-astra"
-  "gpt-6-luna codex/gpt-6-luna claude/claude-haiku-5-5"
-)
-
-# What every machine's key may use: Claude, the lineup's OpenRouter models, and the groups.
+# What every machine's key may use: Claude and the lineup's OpenRouter models.
 key_models() {
-  local g
   echo 'claude/*'
   openrouter_models
-  for g in "${ROUTING_GROUPS[@]}"; do echo "group/${g%% *}"; done
 }
 
 # pi's OpenRouter key: a literal, an environment variable name, or "!command".
@@ -201,9 +189,9 @@ opencode_key || echo "   couldn't give OpenCode the gateway key — re-run: ./se
 
 if ! on_gateway; then
   if has_key; then
-    echo "   Claude Code goes through magpie on $GATEWAY_HOST"
+    echo "   pi, omp and OpenCode go through magpie on $GATEWAY_HOST"
   else
-    echo "   no gateway key, so Claude Code can't reach magpie on $GATEWAY_HOST — get one with:" >&2
+    echo "   no gateway key, so pi, omp and OpenCode can't reach magpie on $GATEWAY_HOST — get one with:" >&2
     echo "   ssh $GATEWAY_HOST dotfiles/setup-magpie.sh key $(hostname -s) | ~/dotfiles/setup-magpie.sh store-key" >&2
   fi
   exit 0
@@ -218,8 +206,8 @@ fi
 "$MAGPIE" settings set noStats on >/dev/null
 "$MAGPIE" settings set noUsageStats on >/dev/null
 
-# OpenRouter on its Anthropic-compatible API, so Claude Code's requests pass
-# through untranslated.
+# OpenRouter on its Anthropic-compatible API, which the agents speak, so their
+# requests pass through untranslated.
 if ! "$MAGPIE" providers 2>/dev/null | grep -w openrouter >/dev/null; then
   openrouter_key | "$MAGPIE" provider add openrouter - >/dev/null
   echo "   added OpenRouter with pi's key"
@@ -230,25 +218,8 @@ for model in $(openrouter_models); do
   "$MAGPIE" model api "$model" anthropic >/dev/null
 done
 
-# The routing groups, (re)made only when missing or changed. Their OpenRouter
-# models must be offered on OpenRouter first.
-for g in "${ROUTING_GROUPS[@]}"; do
-  read -r gid members <<<"$g"
-  for model in $members; do
-    case "$model" in
-      openrouter/*) "$MAGPIE" provider models openrouter "+${model#openrouter/}" >/dev/null ;;
-    esac
-  done
-  # magpie groups lists one as: <name> group/<id> order · stays turn <m1> → <m2>
-  have="$("$MAGPIE" groups 2>/dev/null | awk -v g="group/$gid" '$2 == g && !done { $1 = $2 = ""; sub(/^ +/, ""); print; done = 1 }')"
-  if [ "$have" != "order · stays turn ${members// / → }" ]; then
-    "$MAGPIE" group add "$gid" "models=${members// /,}" routing=order stays=turn >/dev/null
-    echo "   group/$gid: ${members// / → }"
-  fi
-done
-
 # Every machine's key may use key_models, so a model added to agent-models.txt
-# or a group added above reaches every machine on the next sync.
+# reaches every machine on the next sync.
 "$MAGPIE" gateway-key list 2>/dev/null | awk 'NR > 1 { print $1 }' | while read -r id; do
   # shellcheck disable=SC2046
   "$MAGPIE" gateway-key models "$id" $(key_models) >/dev/null

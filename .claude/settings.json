@@ -1,12 +1,4 @@
 {
-  "apiKeyHelper": "~/dotfiles/magpie/gateway-key",
-  "env": {
-    "ANTHROPIC_BASE_URL": "http://thinklab.tailc2d9.ts.net:3425",
-    "ANTHROPIC_CUSTOM_MODEL_OPTION": "openrouter/google/gemini-4-neon",
-    "ANTHROPIC_CUSTOM_MODEL_OPTION_NAME": "Gemini 4 Neon",
-    "ANTHROPIC_CUSTOM_MODEL_OPTION_DESCRIPTION": "OpenRouter, pinned to Vertex global priority",
-    "ANTHROPIC_CUSTOM_MODEL_OPTION_SUPPORTED_CAPABILITIES": "effort,xhigh_effort,thinking,adaptive_thinking"
-  },
   "includeCoAuthoredBy": false,
   "permissions": {
     "defaultMode": "bypassPermissions"
@@ -15,25 +7,8 @@
   "availableModels": [
     "opus",
     "fable",
-    "openrouter/google/gemini-4-neon",
-    "group/gpt-6.2-sol",
-    "group/gpt-6.2-astra",
-    "group/gpt-6-luna"
+    "haiku"
   ],
-  "modelPicker": {
-    "options": [
-      {
-        "model": "group/gpt-6.2-sol",
-        "label": "GPT-6.2 Sol",
-        "description": "ChatGPT subscription, then OpenRouter"
-      },
-      {
-        "model": "group/gpt-6.2-astra",
-        "label": "GPT-6.2 Astra",
-        "description": "ChatGPT subscription, then OpenRouter"
-      }
-    ]
-  },
   "hooks": {
     "SessionStart": [
       {
@@ -86,11 +61,6 @@
   },
   "alwaysThinkingEnabled": true,
   "effortLevel": "high",
-  "modelSettings": {
-    "openrouter/google/gemini-4-neon": {
-      "effortLevel": "xhigh"
-    }
-  },
   "autoCompactWindow": 256000,
   "tui": "fullscreen",
   "skipDangerousModePermissionPrompt": true,
