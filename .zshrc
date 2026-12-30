@@ -57,6 +57,7 @@ path=(
   "${KREW_ROOT:-$HOME/.krew}/bin"
   "$PNPM_HOME"
   "$HOME/.opencode/bin"
+  "$HOME/.blood/bin"
   $path
 )
 export BUN_INSTALL="$HOME/.bun"

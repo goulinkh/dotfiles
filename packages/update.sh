@@ -113,6 +113,12 @@ if ! bash "$DIR/claude-code.sh"; then
   failures=$((failures + 1))
 fi
 
+# Blood and its agent skill: installed where missing, otherwise updated.
+if ! bash "$DIR/blood.sh"; then
+  echo "   failed: packages/blood.sh" >&2
+  failures=$((failures + 1))
+fi
+
 # terminal-browser and its agent skill symlinks.
 if ! bash "$DIR/terminal-browser.sh"; then
   echo "   failed: packages/terminal-browser.sh" >&2

@@ -10,10 +10,11 @@ if command -v apt-get >/dev/null 2>&1; then
   sudo apt-get update -qq
   # bat installs as `batcat` on Ubuntu; .alias.zsh handles that.
   # build-* + lib*-dev: needed for mise to compile Python from source.
+  # clang: Blood compiles with it (16 or newer).
   # zoxide comes from mise (common.sh) — not in older Ubuntu apt repos.
   sudo apt-get install -y \
     zsh fzf bat neovim jq curl git xclip wl-clipboard unzip screen tmux htop fontconfig \
-    build-essential libssl-dev zlib1g-dev libbz2-dev libreadline-dev \
+    build-essential clang libssl-dev zlib1g-dev libbz2-dev libreadline-dev \
     libsqlite3-dev libffi-dev liblzma-dev tk-dev
 else
   echo "==> Non-apt Linux — install manually: fzf zoxide bat neovim jq gh" >&2
@@ -53,6 +54,9 @@ bash "$DIR/opencode.sh"
 
 # Claude Code, on this machine's own Claude login (not magpie).
 bash "$DIR/claude-code.sh"
+
+# Blood and its agent skill.
+bash "$DIR/blood.sh"
 
 # terminal-browser and its agent skills.
 bash "$DIR/terminal-browser.sh"

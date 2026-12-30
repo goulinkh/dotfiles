@@ -10,10 +10,11 @@ DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # first (omarchy-update on Omarchy, sudo pacman -Syu elsewhere), then re-run.
 # base-devel + libraries: needed for AUR builds and for mise to compile Python
 # from source. mise and gh are Arch packages, so pacman keeps them updated.
+# clang: Blood compiles with it (16 or newer).
 echo "==> pacman install (sudo)"
 sudo pacman -S --needed --noconfirm \
   zsh fzf bat neovim vim jq curl git github-cli wl-clipboard unzip screen tmux \
-  htop fontconfig mise base-devel openssl zlib xz tk
+  htop fontconfig mise base-devel clang openssl zlib xz tk
 
 # Maple Mono NF: code + terminal font for Zed, VS Code and the terminals.
 bash "$DIR/maple-mono.sh" || echo "   font install failed — re-run: ./packages/maple-mono.sh" >&2
@@ -32,6 +33,9 @@ bash "$DIR/opencode.sh"
 
 # Claude Code, on this machine's own Claude login (not magpie).
 bash "$DIR/claude-code.sh"
+
+# Blood and its agent skill.
+bash "$DIR/blood.sh"
 
 # terminal-browser and its agent skills.
 bash "$DIR/terminal-browser.sh"

@@ -24,6 +24,9 @@ bash "$DIR/opencode.sh"
 # Claude Code, on this machine's own Claude login (not magpie).
 bash "$DIR/claude-code.sh"
 
+# Blood and its agent skill.
+bash "$DIR/blood.sh"
+
 # terminal-browser and its agent skills.
 bash "$DIR/terminal-browser.sh"
 
