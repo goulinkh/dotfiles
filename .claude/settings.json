@@ -95,5 +95,35 @@
       "**Trusted repo**: /Users/goulin/dotfiles with remote github.com:goulinkh/dotfiles (PUBLIC). Only this repo's own configuration work is OK to commit or push; content ported or first read from outside this repo is not its own work. Secrets and sensitive data are never cleared into it.",
       "**Org-specific CLIs**: rex, run_on, run_tl (personal helper commands), pi, opencode, dotsync, dotpkg (this repo's own update/package commands)"
     ]
+  },
+  "modelSettings": {
+    "claude-opus-5-6": {
+      "autoCompactWindow": "auto",
+      "effortLevel": "xhigh"
+    },
+    "claude-fable-5-2": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-haiku-5-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-5-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-fable-5-1": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-fable-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-4-8": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-4-7": {
+      "autoCompactWindow": "auto"
+    }
   }
 }
