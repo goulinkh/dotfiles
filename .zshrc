@@ -68,6 +68,11 @@ export PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
 # Pi: always send OSC 7501 program status (Rex agent state) instead of
 # probing the terminal first. Terminals without 7501 ignore the sequence.
 export PI_PROGRAM_STATUS=1
+# Claude Code: in bypassPermissions mode, run dangerous rm commands (including
+# ones it can't fully parse) without the "Dangerous rm operation" prompt. This
+# also lets Claude in Chrome act without a prompt or the extension's site
+# permissions. Only read from the launch environment, not from settings.json.
+export CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS=1
 
 # --- macOS-specific env ---
 if [[ $OSTYPE == darwin* ]]; then
