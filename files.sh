@@ -46,6 +46,7 @@ FILES=(
   .pi/agent/APPEND_SYSTEM.md
   .pi/agent/prompts/explain.md
   .pi/agent/prompts/visual-explain.md
+  .pi/agent/extensions/magpie-only.ts
   .pi/agent/extensions/openrouter-routing.ts
   .pi/agent/extensions/rex-session.ts
   # pi-review and the Claude /review skill read REVIEW_GUIDELINES.md beside

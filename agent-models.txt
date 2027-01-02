@@ -12,6 +12,7 @@
 #             https://openrouter.ai/api/v1/models/<model-id>/endpoints), or "-"
 #
 # role    model                                  thinking  upstream
-default   openrouter/google/gemini-4-neon        xhigh     google-vertex/global/priority
+default   opencode-go/kimi-k3.2-flash            high      -
+gemini    openrouter/google/gemini-4-neon        xhigh     google-vertex/global/priority
 opus      openrouter/anthropic/claude-opus-5.5   high      google-vertex
 fable     anthropic/claude-fable-5-2             xhigh     -

@@ -4,8 +4,8 @@
 # "magpie" provider for the gateway on thinklab (setup-magpie.sh) holding the
 # lineup, and starts on it, so every machine has every model with only its
 # gateway key. The direct providers keep their overrides, for use by hand.
-#   pi        .pi/agent/settings.json  default, enabled models, thinking levels
-#             .pi/agent/models.json    modelOverrides: context caps, OpenRouter upstream
+#   pi        .pi/agent/settings.json  default, thinking levels (no enabledModels scope)
+#             .pi/agent/models.json    magpie provider endpoint (models discovered by magpie-only.ts)
 #   omp       .omp/agent/config.yml    enabledModels, modelRoles, cycleOrder
 #             .omp/agent/models.yaml   modelOverrides: context caps, OpenRouter upstream
 #   OpenCode  .config/opencode/opencode.jsonc  the generated region: model and providers
@@ -42,7 +42,8 @@ lineup="$(awk '!/^[[:space:]]*(#|$)/ { print $1, $2, $3, $4 }' "$LINEUP" | jq -R
   }]
   | map(. + {
       gateway: (if .provider == "anthropic" then "claude/\(.id)" else .model end),
-      claude: (.id | test("claude"))
+      claude: (.id | test("claude")),
+      kimi: (.id | test("kimi-k3\\."))
     })')"
 if [ "$(jq 'length' <<<"$lineup")" -eq 0 ]; then
   echo "   $LINEUP lists no models" >&2
@@ -97,44 +98,28 @@ apply() {
   local omp_models="$root/.omp/agent/models.yaml"
   local opencode="$root/.config/opencode/opencode.jsonc"
 
-  # pi: the default, the models offered in /model and Ctrl+P, and their thinking levels.
+  # pi: the default and per-model thinking levels. enabledModels is removed so
+  # /model opens directly into every model magpie exposes (magpie-only.ts hides
+  # direct providers and discovers magpie's catalog dynamically).
   replace "$pi_settings" "$(jq --argjson l "$lineup" '
     .defaultProvider = "magpie"
     | .defaultModel = $l[0].gateway
-    | .enabledModels = [$l[] | "magpie/\(.gateway)"]
+    | del(.enabledModels)
     | .modelThinkingLevels = ($l | map({key: "magpie/\(.gateway)", value: .thinking}) | from_entries)
   ' "$pi_settings")"
 
-  # pi: the magpie provider, and context caps and OpenRouter upstreams for the
-  # lineup's direct providers. Claude models refuse thinking off.
+  # pi: magpie-only endpoint. magpie-only.ts dynamically discovers all models
+  # from magpie's /v1/models with their real names, pricing and thinking levels.
   # shellcheck disable=SC2086
-  replace "$pi_models" "$(jq --argjson l "$lineup" --argjson ctx "$CONTEXT_WINDOW" --argjson out "$MAX_OUTPUT" $GW "$ROUTING"'
-    .providers |= (
-      (del(.magpie) | with_entries(.value |= del(.modelOverrides) | select(.value != {})))
-      * ($l | group_by(.provider) | map({
-          key: .[0].provider,
-          value: {modelOverrides: (map({
-            key: .id,
-            value: ({contextWindow: $ctx, maxTokens: $out}
-              + (routing as $r | if $r then {compat: {openRouterRouting: $r}} else {} end))
-          }) | from_entries)}
-        }) | from_entries)
-    )
-    | .providers.magpie = {
+  replace "$pi_models" "$(jq $GW '
+    .providers = {
+      magpie: {
         name: "magpie",
         baseUrl: $url,
         api: "anthropic-messages",
-        apiKey: $key,
-        models: [$l[] | {
-          id: .gateway,
-          reasoning: true,
-          input: ["text", "image"],
-          contextWindow: $ctx,
-          maxTokens: $out,
-          thinkingLevelMap: (if .claude then {off: null, xhigh: "xhigh", max: "max"} else {xhigh: "xhigh"} end),
-          compat: {forceAdaptiveThinking: true}
-        }]
+        apiKey: $key
       }
+    }
   ' "$pi_models")"
 
   # omp: the same, generated whole.
@@ -162,7 +147,7 @@ apply() {
       "        reasoning: true",
       "        thinking:",
       "          mode: anthropic-adaptive",
-      "          efforts: [low, medium, high, xhigh\(if .claude then ", max" else "" end)]",
+      "          efforts: [\(if .kimi then "low, high, max" else "low, medium, high, xhigh" + (if .claude then ", max" else "" end) end)]",
       "        input: [text, image]",
       "        contextWindow: \($ctx)",
       "        maxTokens: \($out)")

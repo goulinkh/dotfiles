@@ -5,6 +5,11 @@ providers:
       claude-fable-5-2:
         contextWindow: 256000
         maxTokens: 128000
+  opencode-go:
+    modelOverrides:
+      kimi-k3.2-flash:
+        contextWindow: 256000
+        maxTokens: 128000
   openrouter:
     modelOverrides:
       google/gemini-4-neon:
@@ -24,6 +29,14 @@ providers:
     api: anthropic-messages
     apiKey: "!~/dotfiles/magpie/gateway-key"
     models:
+      - id: opencode-go/kimi-k3.2-flash
+        reasoning: true
+        thinking:
+          mode: anthropic-adaptive
+          efforts: [low, high, max]
+        input: [text, image]
+        contextWindow: 256000
+        maxTokens: 128000
       - id: openrouter/google/gemini-4-neon
         reasoning: true
         thinking:

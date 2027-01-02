@@ -1,4 +1,4 @@
 {
-  "model": "openrouter/~google/gemini-flash-latest",
+  "model": "magpie/openrouter/~google/gemini-flash-latest",
   "words": 4
 }

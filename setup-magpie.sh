@@ -2,9 +2,10 @@
 # pi, omp and OpenCode on every machine go through one magpie gateway on
 # thinklab (setup-agent-models.sh), each with this machine's key
 # (magpie/gateway-key prints it). There, Claude models run on thinklab's Claude
-# login, and OpenRouter models on pi's OpenRouter key, pinned to their
-# agent-models.txt upstreams by magpie/openrouter-pin.middleware.js. Claude Code
-# doesn't use the gateway: it runs on each machine's own Claude login.
+# login, OpenRouter models on pi's OpenRouter key (pinned to their
+# agent-models.txt upstreams by magpie/openrouter-pin.middleware.js), and
+# OpenCode Go models on thinklab's OpenCode Go key. Claude Code doesn't use the
+# gateway: it runs on each machine's own Claude login.
 #
 # Usage:
 #   setup-magpie.sh            on thinklab: build magpie if missing, configure it, and run
@@ -42,9 +43,19 @@ usage() {
 
 on_gateway() { [ "$(hostname -s)" = "$GATEWAY_HOST" ]; }
 
-# The OpenRouter models in agent-models.txt, as magpie names them (openrouter/<id>).
+# The OpenRouter models in agent-models.txt (plus pi-auto-title's when routed
+# through magpie), as magpie names them (openrouter/<id>).
 openrouter_models() {
-  awk '!/^[[:space:]]*(#|$)/ && $2 ~ /^openrouter\// { print $2 }' "$DIR/agent-models.txt"
+  {
+    awk '!/^[[:space:]]*(#|$)/ && $2 ~ /^openrouter\// { print $2 }' "$DIR/agent-models.txt"
+    jq -r '.model // empty | select(startswith("magpie/openrouter/")) | sub("^magpie/"; "")' \
+      "$DIR/.pi/agent/pi-auto-title.json" 2>/dev/null || true
+  } | awk '!seen[$0]++'
+}
+
+# The OpenCode Go models in agent-models.txt, as magpie names them (opencode-go/<id>).
+opencode_go_models() {
+  awk '!/^[[:space:]]*(#|$)/ && $2 ~ /^opencode-go\// { print $2 }' "$DIR/agent-models.txt"
 }
 
 # The middleware's options: {"<OpenRouter model id>": "<upstream>"}.
@@ -53,10 +64,10 @@ openrouter_pins() {
     "$DIR/agent-models.txt" | jq -cRn '[inputs | split(" ") | {key: .[0], value: .[1]}] | from_entries'
 }
 
-# What every machine's key may use: Claude and the lineup's OpenRouter models.
+# Every machine's key may use every model magpie exposes, so /model in Pi picks
+# up anything enabled in magpie without editing key allow-lists.
 key_models() {
-  echo 'claude/*'
-  openrouter_models
+  echo 'all'
 }
 
 # pi's OpenRouter key: a literal, an environment variable name, or "!command".
@@ -217,6 +228,18 @@ for model in $(openrouter_models); do
   "$MAGPIE" provider models openrouter "+${model#openrouter/}" >/dev/null
   "$MAGPIE" model api "$model" anthropic >/dev/null
 done
+
+# OpenCode Go models in agent-models.txt (provider added manually in magpie).
+# Leave their API on auto so magpie uses each model's native endpoint per models.dev.
+if [ -n "$(opencode_go_models)" ]; then
+  if "$MAGPIE" providers 2>/dev/null | grep -w opencode-go >/dev/null; then
+    for model in $(opencode_go_models); do
+      "$MAGPIE" provider models opencode-go "+${model#opencode-go/}" >/dev/null
+    done
+  else
+    echo "   opencode-go provider is missing in magpie — add it, then re-run: ./setup-magpie.sh" >&2
+  fi
+fi
 
 # Every machine's key may use key_models, so a model added to agent-models.txt
 # reaches every machine on the next sync.

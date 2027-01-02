@@ -1,13 +1,9 @@
 {
   "defaultProvider": "magpie",
-  "defaultModel": "openrouter/google/gemini-4-neon",
-  "enabledModels": [
-    "magpie/openrouter/google/gemini-4-neon",
-    "magpie/openrouter/anthropic/claude-opus-5.5",
-    "magpie/claude/claude-fable-5-2"
-  ],
+  "defaultModel": "opencode-go/kimi-k3.2-flash",
   "defaultThinkingLevel": "xhigh",
   "modelThinkingLevels": {
+    "magpie/opencode-go/kimi-k3.2-flash": "high",
     "magpie/openrouter/google/gemini-4-neon": "xhigh",
     "magpie/openrouter/anthropic/claude-opus-5.5": "high",
     "magpie/claude/claude-fable-5-2": "xhigh"
@@ -32,7 +28,7 @@
     "git:github.com/earendil-works/pi-review@f1de050504936046c0f85b21fec0e0a93ef394eb",
     "git:github.com/dmmulroy/rex-sdk@43fe9ba3028ce687b66e451a9549f8262abf92b9"
   ],
-  "lastChangelogVersion": "1.8.0",
+  "lastChangelogVersion": "1.12.0",
   "pi-usage": {
     "usageMode": "used",
     "usagePlacement": "inlineFooter"

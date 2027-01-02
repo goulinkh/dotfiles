@@ -7,11 +7,21 @@
   // The default model and the lineup's context caps and OpenRouter upstreams
   // come from agent-models.txt; setup-agent-models.sh rewrites this region.
   // setup-agent-models.sh: begin
-  "model": "magpie/openrouter/google/gemini-4-neon#xhigh",
+  "model": "magpie/opencode-go/kimi-k3.2-flash#high",
   "providers": {
     "anthropic": {
       "models": {
         "claude-fable-5-2": {
+          "limit": {
+            "context": 256000,
+            "output": 128000
+          }
+        }
+      }
+    },
+    "opencode-go": {
+      "models": {
+        "kimi-k3.2-flash": {
           "limit": {
             "context": 256000,
             "output": 128000
@@ -58,6 +68,12 @@
         "baseURL": "http://thinklab.tailc2d9.ts.net:3425/v1"
       },
       "models": {
+        "opencode-go/kimi-k3.2-flash": {
+          "limit": {
+            "context": 256000,
+            "output": 128000
+          }
+        },
         "openrouter/google/gemini-4-neon": {
           "limit": {
             "context": 256000,
